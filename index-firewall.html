@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Proyecto integrador de Programación Orientada a Objetos en Python: motor de políticas de firewall simulado. Reglas, paquetes, condiciones, dunders, properties, dataclasses y argumentos.">
+<title>RULESET · Proyecto de POO en Python</title>
+<style>
+
+
+/* ============================================================
+   TOKENS
+   ============================================================ */
+:root{
+  --bg:#0a1210;
+  --bg-soft:#0d1815;
+  --surface:#12201c;
+  --surface-2:#172a24;
+  --line:rgba(168,208,141,.14);
+  --line-strong:rgba(168,208,141,.30);
+  --text:#e9e7dc;
+  --body:#c0ccc4;
+  --muted:#a2b3aa;
+  --dim:#7c8f86;
+  --green:#a8d08d;
+  --green-2:#7ac142;
+  --gold:#d9b26a;
+  --danger:#e08a7a;
+  --sans:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Georgia,serif;
+  --mono:"Cascadia Code","JetBrains Mono",Consolas,"Courier New",monospace;
+  --maxw:1140px;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:
+    radial-gradient(1100px 560px at 82% -8%,rgba(122,193,66,.10),transparent 62%),
+    radial-gradient(900px 520px at -5% 18%,rgba(168,208,141,.055),transparent 60%),
+    var(--bg);
+  color:var(--text);font-family:var(--sans);line-height:1.65;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+::selection{background:rgba(168,208,141,.28);color:#fff}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:4px}
+img,svg{max-width:100%}
+.skip{position:absolute;left:-9999px;top:0;background:var(--green);color:#0a1210;padding:10px 16px;z-index:99;font-size:13px}
+.skip:focus{left:12px;top:12px}
+
+/* ============================================================
+   TOP BAR
+   ============================================================ */
+#progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:60;background:transparent;pointer-events:none}
+#progress i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:0 50%;
+  background:linear-gradient(90deg,var(--green),var(--gold));transition:transform .12s linear}
+.nav{position:fixed;top:3px;left:0;right:0;z-index:55;background:rgba(9,17,15,.84);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav-inner{max-width:var(--maxw);margin:0 auto;padding:0 24px;height:58px;display:flex;align-items:center;gap:20px}
+.brand{font-family:var(--serif);font-size:17px;letter-spacing:.4px;white-space:nowrap;color:var(--text);display:flex;align-items:center;gap:8px}
+.brand span.pawn{color:var(--gold);font-size:19px;line-height:1}
+.brand b{color:var(--green);font-weight:400}
+.nav-links{display:flex;gap:2px;margin-left:auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{font-size:11.5px;letter-spacing:.35px;color:var(--muted);padding:6px 9px;border-radius:99px;white-space:nowrap;transition:color .2s,background .2s}
+.nav-links a:hover{color:var(--text);background:rgba(168,208,141,.09);text-decoration:none}
+.nav-links a.active{color:#0b1512;background:var(--green);font-weight:600}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero{position:relative;overflow:hidden;padding:calc(58px + clamp(46px,8vw,86px)) 0 clamp(38px,6vw,60px);
+  border-bottom:1px solid var(--line)}
+.hero::before{content:"";position:absolute;inset:0;
+  background-image:linear-gradient(rgba(168,208,141,.055) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(168,208,141,.055) 1px,transparent 1px);
+  background-size:72px 72px;mask-image:radial-gradient(circle at 70% 30%,#000 0%,transparent 78%);
+  -webkit-mask-image:radial-gradient(circle at 70% 30%,#000 0%,transparent 78%);pointer-events:none}
+.hero-inner{position:relative;max-width:var(--maxw);margin:0 auto;padding:0 24px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(270px,.78fr);
+  gap:clamp(28px,5vw,64px);align-items:center}
+.eyebrow{color:var(--green);font-size:10.5px;letter-spacing:2.6px;text-transform:uppercase;font-weight:600}
+.eyebrow::before{content:"";display:inline-block;width:26px;height:1px;background:var(--green);vertical-align:middle;margin-right:10px;opacity:.7}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(48px,8.4vw,94px);line-height:.94;
+  letter-spacing:-.02em;margin:18px 0 18px;color:#f5f1e3}
+h1 em{font-style:normal;color:var(--green)}
+.hero .lede{max-width:580px;font-size:16.5px;color:#cbd6ce;margin:0 0 24px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border:1px solid var(--line-strong);border-radius:99px;padding:5px 12px;font-size:10.5px;
+  letter-spacing:1.1px;text-transform:uppercase;color:#dfeadb;background:rgba(168,208,141,.04)}
+.pill.gold{border-color:rgba(217,178,106,.45);color:var(--gold);background:rgba(217,178,106,.05)}
+
+.board-wrap{position:relative;isolation:isolate}
+.board-wrap::before{content:"";position:absolute;inset:-14%;z-index:-1;filter:blur(30px);
+  background:radial-gradient(circle at 50% 50%,rgba(122,193,66,.20),transparent 66%)}
+.board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;aspect-ratio:1/1;
+  border-radius:10px;overflow:hidden;border:1px solid rgba(168,208,141,.22);
+  box-shadow:0 44px 90px -42px #000,0 0 0 9px rgba(8,16,13,.45),0 0 0 10px rgba(168,208,141,.10)}
+.sq{display:flex;align-items:center;justify-content:center;line-height:1;font-size:clamp(15px,2.1vw,23px)}
+.sq.l{background:#2b4a3d}
+.sq.d{background:#16281f}
+.sq.hl{box-shadow:inset 0 0 0 999px rgba(217,178,106,.11),inset 0 0 0 2px rgba(217,178,106,.55)}
+.pc{filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.pc.w{color:#f4f0df}
+.pc.b{color:#cfa869}
+.board .pc{animation:pop .5s ease both;animation-delay:var(--d,0s)}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+.board-cap{margin:14px 0 0;text-align:center;font-family:var(--mono);font-size:10.5px;letter-spacing:.6px;color:var(--dim)}
+.board-cap b{color:var(--gold);font-weight:400}
+
+.facts{display:grid;grid-template-columns:repeat(4,1fr);margin:clamp(38px,6vw,58px) 0 0;
+  border-top:1px solid var(--line);padding-top:20px}
+.fact{padding:0 20px;border-left:1px solid var(--line)}
+.fact:first-child{border-left:0;padding-left:0}
+.fact b{display:block;font-family:var(--serif);font-size:clamp(24px,3vw,32px);font-weight:400;color:var(--green);line-height:1.1}
+.fact span{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim)}
+
+/* ============================================================
+   STRIP
+   ============================================================ */
+.strip{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+.strip-inner{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transform:translateY(-1px)}
+.strip-inner > div{background:rgba(13,24,21,.94);padding:20px 22px}
+.strip-inner h4{margin:0 0 5px;font-size:10px;letter-spacing:2.2px;text-transform:uppercase;color:var(--green)}
+.strip-inner p{margin:0;font-size:13px;color:var(--muted)}
+
+/* ============================================================
+   LAYOUT / TYPOGRAPHY
+   ============================================================ */
+.section{max-width:var(--maxw);margin:0 auto;padding:clamp(48px,7vw,86px) 24px 0;scroll-margin-top:82px}
+.sec-head{display:flex;gap:16px;align-items:flex-start;margin-bottom:24px}
+.sec-num{font-family:var(--serif);font-size:clamp(38px,5.5vw,62px);line-height:.82;letter-spacing:-2px;
+  color:rgba(168,208,141,.17);min-width:1.6ch;user-select:none}
+.sec-label{font-size:10px;letter-spacing:2.6px;text-transform:uppercase;color:var(--green);font-weight:600;margin-bottom:7px}
+h2{font-family:var(--serif);font-weight:400;font-size:clamp(27px,4vw,40px);line-height:1.13;
+  letter-spacing:-.01em;margin:0;color:#f1eee1;text-wrap:balance}
+h3{font-size:15.5px;line-height:1.35;margin:0 0 7px;color:#e7ebe0;text-wrap:balance}
+h4{font-size:13px;margin:0 0 6px;color:#dfe7d8}
+p{margin:0 0 14px;color:var(--body);font-size:14.5px}
+p:last-child{margin-bottom:0}
+.lead{font-size:16.5px;color:#d0dacf;max-width:840px;margin-bottom:18px}
+.small{font-size:12.5px;color:var(--dim)}
+strong,b{color:#f0ede2;font-weight:600}
+.hl{color:var(--green)}
+.sec p + h3,.sec ul + h3,.sec .grid + h3{margin-top:26px}
+
+/* ============================================================
+   CARDS / GRIDS
+   ============================================================ */
+.grid{display:grid;gap:13px;margin:22px 0}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{position:relative;background:linear-gradient(180deg,var(--surface),var(--bg-soft));
+  border:1px solid var(--line);border-radius:var(--radius);padding:20px 20px 18px;
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.card:hover{transform:translateY(-2px);border-color:var(--line-strong);box-shadow:0 18px 40px -28px #000}
+.card .k{font-family:var(--serif);font-size:13px;color:var(--green);letter-spacing:1px;display:block;margin-bottom:5px}
+.card p{font-size:13.5px;margin:0}
+.card .out{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:11.5px;color:var(--dim)}
+.card .out b{color:var(--green);font-weight:600}
+.card ul{margin:10px 0 0;padding:0;list-style:none}
+.card li{position:relative;padding-left:17px;margin:6px 0;font-size:13.3px;color:var(--muted)}
+.card li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;background:var(--green);
+  opacity:.55;transform:rotate(45deg);border-radius:1px}
+.card li b{color:#e6ecdf}
+.card ul.plain li::before{display:none}
+.card ul.plain li{padding-left:0}
+
+/* ============================================================
+   CALLOUTS
+   ============================================================ */
+.callout{border:1px solid var(--line);border-left:3px solid var(--green);border-radius:0 12px 12px 0;
+  background:rgba(168,208,141,.05);padding:17px 20px;margin:22px 0}
+.callout .ct{display:block;font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  font-weight:600;color:var(--green);margin-bottom:6px}
+.callout p,.callout ul{font-size:13.5px}
+.callout p:last-child,.callout ul:last-child,.callout .grid:last-child{margin-bottom:0}
+.callout.warn{border-left-color:var(--gold);background:rgba(217,178,106,.06)}
+.callout.warn .ct{color:var(--gold)}
+.callout.stop{border-left-color:var(--danger);background:rgba(224,138,122,.06)}
+.callout.stop .ct{color:var(--danger)}
+.callout ul{margin:8px 0 0;padding-left:18px;color:var(--muted)}
+.callout li{margin:4px 0}
+
+/* ============================================================
+   TABLES
+   ============================================================ */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:20px 0;background:var(--bg-soft)}
+.scroll-hint{display:none;margin:18px 0 -8px;font-family:var(--mono);font-size:10px;letter-spacing:.8px;
+  text-transform:uppercase;color:var(--gold)}
+table{border-collapse:collapse;width:100%;min-width:600px;font-size:13.3px}
+th{text-align:left;font-size:10px;letter-spacing:1.7px;text-transform:uppercase;color:var(--green);
+  font-weight:600;padding:13px 16px;border-bottom:1px solid var(--line-strong);
+  background:rgba(168,208,141,.045);white-space:nowrap}
+td{padding:12px 16px;border-bottom:1px solid var(--line);color:var(--muted);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:rgba(168,208,141,.025)}
+td b{color:#eef1e7;font-weight:600}
+td small{display:block;font-size:11.5px;color:var(--dim);margin-top:3px}
+.num-cell{font-family:var(--mono);color:var(--dim);font-size:11.5px;white-space:nowrap}
+p code,li code,td code,th code,summary code,h3 code,.callout code{
+  font-family:var(--mono);font-size:.92em;color:#d3e8c4;background:rgba(168,208,141,.09);
+  padding:1px 5px;border-radius:4px;border:1px solid rgba(168,208,141,.08)
+}
+
+/* ============================================================
+   FLOW
+   ============================================================ */
+.flow{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0}
+.flow .fs{flex:1 1 118px;background:var(--surface);border:1px solid var(--line);border-radius:10px;
+  padding:11px 12px;font-size:12.3px;color:var(--muted);position:relative}
+.flow .fs b{display:block;font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--green);margin-bottom:3px}
+.flow .fs:not(:last-child)::after{content:"›";position:absolute;right:-11px;top:50%;transform:translateY(-50%);
+  color:var(--green);font-size:19px;line-height:1;opacity:.75}
+
+/* ============================================================
+   CODE
+   ============================================================ */
+.code{background:#08110e;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:14px 0}
+.code-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 12px;
+  background:rgba(168,208,141,.05);border-bottom:1px solid var(--line);
+  font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.5px}
+.copy{font-family:var(--sans);background:transparent;border:1px solid var(--line);color:var(--muted);
+  padding:3px 9px;border-radius:6px;cursor:pointer;font-size:10.5px;transition:.2s;white-space:nowrap}
+.copy:hover{border-color:var(--green);color:var(--green)}
+.copy.done{border-color:var(--green);color:var(--green)}
+pre{margin:0;padding:15px 16px;overflow-x:auto;font-family:var(--mono);font-size:12.2px;line-height:1.72;
+  color:#c6ddb7;tab-size:4}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+pre.board-txt{color:#dce8d2;line-height:1.55;font-size:12px}
+
+/* ============================================================
+   LISTS / CHECKLIST
+   ============================================================ */
+ul.ticks{list-style:none;padding:0;margin:14px 0}
+ul.ticks li{position:relative;padding-left:23px;margin:7px 0;font-size:13.5px;color:var(--muted)}
+ul.ticks li::before{content:"✓";position:absolute;left:0;top:0;color:var(--green);font-size:12px}
+ul.ticks.diamond li::before{content:"◆";font-size:9px;top:2px}
+
+.checklist{list-style:none;padding:0;margin:16px 0}
+.checklist li{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:8px 0;
+  transition:border-color .2s}
+.checklist li:has(input:checked){border-color:rgba(168,208,141,.35)}
+.checklist label{display:flex;gap:12px;padding:13px 16px;cursor:pointer;font-size:13.5px;color:var(--muted);align-items:flex-start}
+.checklist input{-webkit-appearance:none;appearance:none;width:20px;height:20px;flex:0 0 auto;margin:1px 0 0;
+  border:1.5px solid rgba(168,208,141,.42);border-radius:5px;background:rgba(168,208,141,.05);cursor:pointer;position:relative;
+  transition:border-color .2s,background .2s}
+.checklist input:hover{border-color:var(--green)}
+.checklist input:checked{background:var(--green);border-color:var(--green)}
+.checklist input:checked::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;
+  color:#0b1512;font-size:12px;font-weight:700}
+.checklist input:checked ~ span{color:#dfe7d8}
+.check-progress{display:flex;align-items:center;gap:14px;margin:14px 0 0;font-size:11.5px;color:var(--dim)}
+.check-progress + h3{margin-top:34px}
+.pbar{flex:1;height:5px;background:rgba(255,255,255,.06);border-radius:99px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--gold));transition:width .35s ease}
+.reset{background:none;border:1px solid var(--line);color:var(--dim);font:inherit;font-size:10.5px;
+  padding:4px 10px;border-radius:6px;cursor:pointer}
+.reset:hover{color:var(--muted);border-color:var(--line-strong)}
+
+/* ============================================================
+   STEPS
+   ============================================================ */
+.steps{margin:26px 0;border-left:1px solid var(--line-strong);padding-left:26px}
+.step{position:relative;padding-bottom:26px}
+.step:last-child{padding-bottom:0}
+.step::before{content:"";position:absolute;left:-32px;top:5px;width:11px;height:11px;border-radius:50%;
+  background:var(--bg);border:1px solid var(--green);box-shadow:0 0 0 4px var(--bg)}
+.step .wk{font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:var(--gold)}
+.step h3{margin:3px 0 4px;font-size:15px}
+.step p{margin:0;font-size:13.5px}
+.step .out{font-size:12px;color:var(--green);margin-top:6px}
+.step .out b{color:var(--dim);font-weight:400;letter-spacing:.8px;font-size:10px;text-transform:uppercase}
+
+/* ============================================================
+   RUBRIC
+   ============================================================ */
+.rubric{border:1px solid var(--line);border-radius:var(--radius);padding:8px 22px;
+  background:linear-gradient(180deg,var(--surface),var(--bg-soft));margin:22px 0}
+.rrow{padding:13px 0;border-bottom:1px solid var(--line)}
+.rrow:last-child{border-bottom:0}
+.rtop{display:flex;justify-content:space-between;gap:14px;font-size:13.5px;color:#e9ece1;align-items:baseline}
+.rtop strong{font-family:var(--mono);color:var(--green);font-size:12.5px;font-weight:400}
+.rbar{height:4px;background:rgba(255,255,255,.06);border-radius:99px;margin-top:8px;overflow:hidden}
+.rbar i{display:block;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,rgba(168,208,141,.95),rgba(168,208,141,.30))}
+.rnote{font-size:11.5px;color:var(--dim);margin:6px 0 0}
+.rtotal .rtop{font-size:14.5px}
+.rtotal .rtop strong{color:var(--gold);font-size:14px}
+.rtotal .rbar i{background:linear-gradient(90deg,var(--green),var(--gold))}
+
+/* ============================================================
+   ERRORS / FAQ / MISC
+   ============================================================ */
+.card.err .sym{font-size:12.8px;color:#e3b3a8;margin-bottom:8px}
+.card.err .fix{font-size:12.8px;color:var(--muted);padding-top:10px;border-top:1px dashed var(--line)}
+.card.err .fix b{color:var(--green);font-weight:600;font-size:10.5px;letter-spacing:1.3px;text-transform:uppercase;display:block;margin-bottom:3px}
+details.faq{border-bottom:1px solid var(--line);padding:4px 0}
+details.faq summary{cursor:pointer;list-style:none;padding:13px 28px 13px 0;font-size:14px;color:#e7ebe0;font-weight:600;position:relative}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary::after{content:"+";color:var(--green);font-weight:400;position:absolute;right:2px;top:12px;line-height:1}
+details.faq[open] summary::after{content:"–"}
+details.faq p{font-size:13.4px;margin:0 0 16px;padding-right:20px}
+.final{background:linear-gradient(150deg,#183b2e,#122520 60%);border:1px solid var(--line-strong);
+  border-radius:16px;padding:clamp(24px,4vw,38px);margin-top:26px;position:relative;overflow:hidden}
+.final::after{content:"♞";position:absolute;right:12px;bottom:-42px;font-size:170px;color:rgba(244,240,223,.05);line-height:1;pointer-events:none}
+.final h2{font-size:clamp(24px,3.4vw,32px);max-width:640px;margin-bottom:18px}
+.final p{max-width:680px;color:#c9d6ca}
+.final .sign{font-family:var(--serif);color:#e4f0d6;font-size:19px;margin:24px 0 0}
+.footer{border-top:1px solid var(--line);margin-top:64px;padding:32px 24px 46px;text-align:center;
+  color:var(--dim);font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase}
+.footer span{color:var(--green)}
+.totop{position:fixed;right:18px;bottom:18px;width:42px;height:42px;border-radius:50%;z-index:45;
+  background:var(--surface-2);border:1px solid var(--line-strong);color:var(--green);cursor:pointer;
+  display:grid;place-items:center;font-size:16px;opacity:0;pointer-events:none;transition:.25s;
+  box-shadow:0 12px 30px -12px #000}
+.totop.on{opacity:1;pointer-events:auto}
+.totop:hover{border-color:var(--green);transform:translateY(-2px)}
+
+/* ============================================================
+   REVEAL
+   ============================================================ */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none}
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width:980px){
+  .hero-grid{grid-template-columns:1fr;gap:34px}
+  .board-wrap{max-width:360px;margin:0 auto;width:100%}
+  h1{font-size:clamp(48px,12vw,80px)}
+  .nav-links a{padding:6px 8px}
+}
+@media (max-width:820px){
+  .g3,.g4,.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .strip-inner{grid-template-columns:1fr}
+  .brand .bt{display:none}
+  .nav-links{box-shadow:inset -22px 0 14px -14px rgba(9,17,15,.96)}
+}
+@media (max-width:640px){
+  .nav-inner{padding:0 16px;gap:10px}
+  .scroll-hint{display:block}
+  .section{padding-left:18px;padding-right:18px}
+  .strip{padding:0 18px}
+  .hero-inner{padding:0 18px}
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .facts{grid-template-columns:repeat(2,1fr);row-gap:18px}
+  .fact:nth-child(3){border-left:0;padding-left:0}
+  .flow .fs:not(:last-child)::after{display:none}
+  .sec-num{font-size:34px;min-width:1.4ch}
+}
+
+/* ============================================================
+   PRINT
+   ============================================================ */
+@media print{
+  :root{--bg:#fff;--bg-soft:#fff;--surface:#fff;--text:#111;--body:#222;--muted:#333;--dim:#555;--line:#ccc;--line-strong:#999;--green:#1f6b3a;--gold:#8a6320}
+  body{background:#fff;color:#111}
+  .nav,#progress,.totop,.board-wrap,.copy,.reset,.check-progress{display:none!important}
+  .hero{padding-top:20px;border-bottom:2px solid #1f6b3a}
+  .hero::before{display:none}
+  .section{padding-top:26px}
+  .card,.callout,.code,.table-wrap,.rubric,details{break-inside:avoid}
+  details{display:block}
+  details > *{display:block!important}
+  .reveal{opacity:1;transform:none}
+  a{color:#111;text-decoration:underline}
+  .final{background:#fff;border:1px solid #999}
+}
+
+
+
+/* ============================================================
+   MOTOR DE POLÍTICAS DEL HERO
+   ============================================================ */
+.fw{width:100%;height:auto;display:block;overflow:visible}
+.fw .box{fill:#12201c;stroke:rgba(168,208,141,.38);stroke-width:1.2}
+.fw .box.policy{stroke:rgba(168,208,141,.55)}
+.fw .lbl{font-family:var(--mono);font-size:11.5px;fill:#eef2e6;font-weight:600}
+.fw .sub{font-family:var(--mono);font-size:9.5px;fill:#7c8f86}
+.fw .sub.on{fill:#0b1512;font-weight:700}
+.fw .rule rect{fill:#0e1a16;stroke:rgba(168,208,141,.20);stroke-width:1}
+.fw .rule.hit rect{fill:rgba(168,208,141,.10);stroke:rgba(168,208,141,.75)}
+.fw .rule.deny rect{stroke:rgba(224,138,122,.45)}
+.fw .rule.drop rect{stroke:rgba(217,178,106,.45)}
+.fw .rule.off rect{stroke-dasharray:3 3;opacity:.75}
+.fw .flow{stroke:rgba(168,208,141,.55);stroke-width:1.4;fill:none}
+.fw .chip.allow{fill:rgba(168,208,141,.12);stroke:var(--green)}
+.fw .chip.deny{fill:rgba(224,138,122,.08);stroke:rgba(224,138,122,.55)}
+.fw .chip.drop{fill:rgba(217,178,106,.08);stroke:rgba(217,178,106,.55)}
+.fw .chip.allow.on{fill:var(--green)}
+</style>
+</head>
+<body>
+
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<div id="progress" aria-hidden="true"><i></i></div>
+
+<nav class="nav" aria-label="Navegación del documento">
+  <div class="nav-inner">
+    <a class="brand" href="#top"><span class="pawn" aria-hidden="true">⛨</span><span>RULE<b>SET</b><span class="bt">.</span></span></a>
+    <div class="nav-links">
+      <a href="#desafio">Desafío</a>
+      <a href="#producto">Producto</a>
+      <a href="#arquitectura">Arquitectura</a>
+      <a href="#requisitos">Requisitos</a>
+      <a href="#alcance">Alcance</a>
+      <a href="#proceso">Proceso</a>
+      <a href="#entregables">Entrega</a>
+      <a href="#evaluacion">Rúbrica</a>
+      <a href="#recursos">Recursos</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="hero-inner">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">Ingeniería en Ciberseguridad · 3er semestre · Python</div>
+        <h1>RULE<br>SET<em>.</em></h1>
+        <p class="lede">Un firewall no es una lista de IPs: es un motor de decisión. Recibe un paquete, lo compara
+          con reglas ordenadas y devuelve una acción con una razón. El reto es modelar ese motor con objetos, no con
+          una cadena de <code>if</code>.</p>
+        <div class="pills">
+          <span class="pill">Python 3.11+</span>
+          <span class="pill">POO</span>
+          <span class="pill">Proyecto integrador</span>
+          <span class="pill gold">Equipo · 1 semana</span>
+        </div>
+      </div>
+      <div class="board-wrap">
+        <svg class="fw" viewBox="0 0 460 400" role="img" aria-label="Un paquete entra al motor de políticas, coincide con la regla R1 y se permite; si no coincide, se aplica la política por defecto">
+          <defs>
+            <marker id="fw-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#a8d08d"/>
+            </marker>
+          </defs>
+          <g>
+            <rect class="box" x="16" y="148" width="122" height="88" rx="9"/>
+            <text class="lbl" x="28" y="168">PAQUETE</text>
+            <text class="sub" x="28" y="186">10.0.1.5:52344</text>
+            <text class="sub" x="28" y="200">→ 10.0.2.10:443</text>
+            <text class="sub" x="28" y="214">tcp</text>
+          </g>
+          <path class="flow" d="M138 192 L158 192" marker-end="url(#fw-arrow)"/>
+          <rect class="box policy" x="160" y="64" width="164" height="274" rx="10"/>
+          <text class="lbl" x="176" y="86">POLICY</text>
+          <text class="sub" x="176" y="99">primera coincidencia</text>
+          <g class="rule hit">
+            <rect x="174" y="110" width="136" height="34" rx="5"/>
+            <text class="sub" x="182" y="124">R1</text>
+            <text class="sub" x="202" y="124">allow tcp 443</text>
+            <text class="sub" x="182" y="138">match · ALLOW</text>
+          </g>
+          <g class="rule deny">
+            <rect x="174" y="150" width="136" height="34" rx="5"/>
+            <text class="sub" x="182" y="164">R2</text>
+            <text class="sub" x="202" y="164">deny 10.0.9.0/24</text>
+            <text class="sub" x="182" y="178">no match</text>
+          </g>
+          <g class="rule">
+            <rect x="174" y="190" width="136" height="34" rx="5"/>
+            <text class="sub" x="182" y="204">R3</text>
+            <text class="sub" x="202" y="204">allow 10.0.0.0/8</text>
+            <text class="sub" x="182" y="218">no eval</text>
+          </g>
+          <g class="rule drop">
+            <rect x="174" y="230" width="136" height="34" rx="5"/>
+            <text class="sub" x="182" y="244">R4</text>
+            <text class="sub" x="202" y="244">drop icmp</text>
+            <text class="sub" x="182" y="258">no eval</text>
+          </g>
+          <g class="rule off">
+            <rect x="174" y="270" width="136" height="34" rx="5"/>
+            <text class="sub" x="182" y="284">default</text>
+            <text class="sub" x="202" y="284">deny</text>
+            <text class="sub" x="182" y="298">si nada coincide</text>
+          </g>
+          <path class="flow" d="M324 192 L348 192" marker-end="url(#fw-arrow)"/>
+          <rect class="box" x="348" y="134" width="98" height="124" rx="9"/>
+          <text class="lbl" x="360" y="154">DECISIÓN</text>
+          <rect class="chip allow on" x="360" y="164" width="74" height="22" rx="4"/>
+          <text class="sub on" x="368" y="179">ALLOW</text>
+          <rect class="chip deny" x="360" y="192" width="74" height="22" rx="4"/>
+          <text class="sub" x="368" y="207">DENY</text>
+          <rect class="chip drop" x="360" y="220" width="74" height="22" rx="4"/>
+          <text class="sub" x="368" y="235">DROP</text>
+          <text class="sub" x="360" y="250">R1 · regla 1</text>
+        </svg>
+        <p class="board-cap">Primera coincidencia · <b>R1 permite</b> · default deny</p>
+      </div>
+    </div>
+
+    <div class="facts">
+      <div class="fact"><b>8</b><span>Reglas</span></div>
+      <div class="fact"><b>3</b><span>Acciones</span></div>
+      <div class="fact"><b>5</b><span>Campos del paquete</span></div>
+      <div class="fact"><b>0</b><span>Dependencias externas</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="strip">
+  <div class="strip-inner">
+    <div>
+      <h4>Construyes</h4>
+      <p>Un motor de políticas en consola: reglas ordenadas, paquetes y decisiones explicadas.</p>
+    </div>
+    <div>
+      <h4>Demuestras</h4>
+      <p>Clases, herencia, polimorfismo, dunders, properties, dataclasses y argumentos.</p>
+    </div>
+    <div>
+      <h4>Se evalúa</h4>
+      <p>45% diseño · 25% mecanismos · 20% políticas · 10% documentación y demo.</p>
+    </div>
+  </div>
+</div>
+
+<main id="contenido">
+
+<!-- ============================================================
+     01 · DESAFÍO
+     ============================================================ -->
+<section class="section" id="desafio">
+  <div class="sec-head reveal">
+    <span class="sec-num" aria-hidden="true">01</span>
+    <div>
+      <div class="sec-label">El desafío</div>
+      <h2>La política también<br>es un tablero.</h2>
+    </div>
+  </div>
+
+  <p class="lead reveal">Un firewall no es una lista de IPs: es un <b>motor de decisión</b>. Recibe un paquete, lo
+    compara con reglas ordenadas y devuelve una acción con una razón. El reto es modelar ese motor con objetos, no
+    con una cadena interminable de <code>if</code>.</p>
+
+  <p class="reveal">El objetivo es un simulador de políticas que cargue un conjunto de reglas, valide sus
+    condiciones, evalúe paquetes y explique la decisión. No hay red real: los paquetes son datos y las reglas son
+    objetos. Cada condición, regla y decisión debe tener una responsabilidad clara.</p>
+
+  <div class="grid g3">
+    <div class="card reveal">
+      <span class="k">Modelo</span>
+      <h3>Clases con una razón de ser</h3>
+      <p>Cada clase debe poder describirse en una frase. Si necesitas “y” para nombrar su responsabilidad,
+        probablemente sean dos clases.</p>
+    </div>
+    <div class="card reveal">
+      <span class="k">Comportamiento</span>
+      <h3>Cada condición sabe evaluarse</h3>
+      <p>Una condición IP, de puerto o de protocolo responde si el paquete coincide. La regla compone condiciones; la
+        política las ordena.</p>
+    </div>
+    <div class="card reveal">
+      <span class="k">Integridad</span>
+      <h3>El motor explica y detecta</h3>
+      <p>No hay decisiones “porque sí”: hay regla, acción y motivo. Las reglas sombreadas o en conflicto se reportan,
+        no se esconden.</p>
+    </div>
+  </div>
+
+  <h3>¿Por qué un firewall y no otro proyecto?</h3>
+  <ul class="ticks reveal">
+    <li><b>Reglas verificables:</b> una IP, un puerto, un protocolo y el orden de las reglas se pueden probar con
+      casos concretos.</li>
+    <li><b>Herencia natural:</b> hay una base común (<code>Condicion</code>) y comportamientos distintos
+      (<code>CondicionIP</code>, <code>CondicionPuerto</code>, <code>CondicionProtocolo</code>,
+      <code>CondicionCompuesta</code>).</li>
+    <li><b>Estado y decisión:</b> reglas ordenadas, paquetes, acciones y auditoría. Cada paquete produce una
+      explicación.</li>
+    <li><b>Sin distracciones:</b> consola y datos simulados. Todo el esfuerzo va al diseño orientado a objetos.</li>
+  </ul>
+
+  <div class="callout stop reveal">
+    <span class="ct">La trampa clásica</span>
+    <p>Si el motor usa <code>isinstance(condicion, CondicionIP)</code> para evaluar, el polimorfismo está de adorno.
+      Cada condición implementa <code>coincide(paquete)</code>; la composición con <code>&amp;</code>,
+      <code>|</code> y <code>~</code> devuelve nuevas condiciones. El motor no sabe qué tipo está evaluando.</p>
+  </div>
+
+  <div class="callout warn reveal">
+    <span class="ct">Esto es una simulación, no un firewall real</span>
+    <p>No se piden sockets, escaneos, cambios en el sistema ni tráfico real. Los paquetes, IPs y reglas son datos de
+      ejemplo. El proyecto es defensivo y académico: el objetivo es el modelo orientado a objetos, no proteger ni
+      atacar una red de producción.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     02 · PRODUCTO
+     ============================================================ -->
+<section class="section" id="producto">
+  <div class="sec-head reveal">
+    <span class="sec-num" aria-hidden="true">02</span>
+    <div>
+      <div class="sec-label">El producto</div>
+      <h2>Un paquete, una decisión,<br>una razón.</h2>
+    </div>
+  </div>
+
+  <p class="lead reveal">El sistema debe cargar un conjunto de reglas, evaluar paquetes y explicar qué regla decidió
+    y por qué. Si no puede explicar una decisión, no la entiende.</p>
+
+  <div class="grid g2">
+    <div class="card reveal">
+      <span class="k">Componente 01</span>
+      <h3>Las reglas</h3>
+      <ul>
+        <li>Al menos <b>8 reglas ordenadas</b>, con identificador y acción.</li>
+        <li>Condiciones de IP, puerto y protocolo, combinables.</li>
+        <li>Estado habilitado/deshabilitado por regla.</li>
+        <li>Validar reglas antes de evaluar.</li>
+      </ul>
+      <div class="out"><b>Criterio:</b> una regla se puede leer y explicar sin ambigüedad.</div>
+    </div>
+    <div class="card reveal">
+      <span class="k">Componente 02</span>
+      <h3>Los paquetes</h3>
+      <ul>
+        <li>Los <b>5 campos</b>: IP y puerto origen, IP y puerto destino, protocolo.</li>
+        <li>Construir paquetes válidos desde la consola.</li>
+        <li>Evaluar sin modificar el paquete.</li>
+        <li>Mostrar la decisión y la regla que coincidió.</li>
+      </ul>
+      <div class="out"><b>Criterio:</b> cada paquete termina con una acción y un motivo.</div>
+    </div>
+    <div class="card reveal">
+      <span class="k">Componente 03</span>
+      <h3>Las decisiones</h3>
+      <ul>
+        <li><b>ALLOW</b>, <b>DENY</b> o <b>DROP</b>.</li>
+        <li>Primera coincidencia gana; el orden importa.</li>
+        <li>Política por defecto si nada coincide.</li>
+        <li>Auditoría de cada evaluación.</li>
+      </ul>
+      <div class="out"><b>Criterio:</b> se puede reconstruir por qué se permitió o bloqueó un paquete.</div>
+    </div>
+    <div class="card reveal">
+      <span class="k">Componente 04</span>
+      <h3>El análisis</h3>
+      <ul>
+        <li>Detectar reglas en conflicto.</li>
+        <li>Detectar reglas sombreadas o inalcanzables.</li>
+        <li>Reportar reglas duplicadas.</li>
+        <li>Explicar el hallazgo, no solo listarlo.</li>
+      </ul>
+      <div class="out"><b>Criterio:</b> el reporte dice qué reglas y por qué se estorban.</div>
+    </div>
+  </div>
+
+  <h3>Las tres acciones</h3>
+  <p class="reveal">La acción no es decorativa: cambia lo que ocurre con el paquete y lo que se registra.</p>
+  <p class="scroll-hint" aria-hidden="true">Desliza para ver toda la tabla →</p>
+  <div class="table-wrap reveal">
+    <table>
+      <thead><tr><th>Acción</th><th>Qué hace</th><th>Cuándo usarla</th></tr></thead>
+      <tbody>
+        <tr><td><b>ALLOW</b></td><td>Permite el paquete y registra la regla que coincidió.</td><td>Tráfico autorizado explícitamente.</td></tr>
+        <tr><td><b>DENY</b></td><td>Rechaza el paquete y registra el motivo.</td><td>Tráfico prohibido que debe auditarse.</td></tr>
+        <tr><td><b>DROP</b></td><td>Descarta el paquete sin respuesta.</td><td>Tráfico que no debería existir o que no conviene responder.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Qué significa “analizar” la política</h3>
+  <p class="reveal">El análisis es el equivalente a detectar jugadas ilegales: no cambia el paquete, cambia tu
+    comprensión de las reglas.</p>
+  <p class="scroll-hint" aria-hidden="true">Desliza para ver toda la tabla →</p>
+  <div class="table-wrap reveal">
+    <table>
+      <thead><tr><th>Hallazgo</th><th>Qué significa</th><th>Ejemplo</th></tr></thead>
+      <tbody>
+        <tr><td><b>Conflicto</b></td><td>Dos reglas pueden coincidir con el mismo paquete y deciden distinto.</td><td><code>R1 allow tcp 443</code> y <code>R2 deny tcp 443</code></td></tr>
+        <tr><td><b>Sombreada</b></td><td>Una regla anterior cubre todo el tráfico de una posterior; la posterior nunca se evalúa.</td><td><code>R1 allow any</code> antes de <code>R2 deny 10.0.9.0/24</code></td></tr>
+        <tr><td><b>Duplicada</b></td><td>Misma condición y misma acción; una sobra.</td><td><code>R1 allow tcp 443</code> y <code>R2 allow tcp 443</code></td></tr>
+        <tr><td><b>Inalcanzable</b></td><td>La condición no puede cumplirse.</td><td>Puerto <code>70000</code> o prefijo inválido</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Ciclo de una evaluación</h3>
+  <p class="reveal">Todo el programa gira alrededor de este flujo. Si respetas el orden, la política se vuelve
+    manejable.</p>
+  <div class="flow reveal">
+    <div class="fs"><b>Paso 1</b>Cargar reglas</div>
+    <div class="fs"><b>Paso 2</b>Validar</div>
+    <div class="fs"><b>Paso 3</b>Leer paquete</div>
+    <div class="fs"><b>Paso 4</b>Evaluar en orden</div>
+    <div class="fs"><b>Paso 5</b>Primera coincidencia</div>
+    <div class="fs"><b>Paso 6</b>Default</div>
+    <div class="fs"><b>Paso 7</b>Registrar decisión</div>
+  </div>
+
+  <div class="callout reveal">
+    <span class="ct">Regla de oro</span>
+    <p>El orden es <b>validar → evaluar → decidir</b>. La primera regla que coincide gana; la default solo se usa si
+      ninguna coincide. Nunca apliques una acción y luego compruebes si la regla era válida.</p>
+  </div>
+
+  <h3>Interfaz de consola: define el contrato</h3>
+  <p class="reveal">No hay una interfaz “correcta”, pero sí una obligación: <b>declararla</b> y <b>validarla</b>.
+    Propón comandos claros y muestra siempre el estado relevante.</p>
+  <ul class="ticks reveal">
+    <li><b>Comandos declarados:</b> <code>reglas</code>, <code>evaluar ...</code>, <code>explicar ...</code>,
+      <code>agregar ...</code>, <code>conflictos</code>, <code>salir</code>.</li>
+    <li><b>Estado visible:</b> reglas en orden, acción, default y última decisión.</li>
+    <li><b>Errores claros:</b> <code>input()</code> devuelve texto; valida comando, IP, puerto, protocolo y rango
+      antes de convertir. Una entrada inválida muestra un mensaje y vuelve a pedir, sin <em>traceback</em>.</li>
+  </ul>
+</section>
+
+<!-- ============================================================
+     03 · ARQUITECTURA
+     ============================================================ -->
+<section class="section" id="arquitectura">
+  <div class="sec-head reveal">
+    <span class="sec-num" aria-hidden="true">03</span>
+    <div>
+      <div class="sec-label">Arquitectura</div>
+      <h2>El modelo antes<br>que la regla.</h2>
+    </div>
+  </div>
+
+  <p class="lead reveal">Antes de escribir la primera clase, define la estructura. La siguiente propuesta es un punto
+    de partida razonable, no una imposición: puedes modificarla si justificas por qué. Lo que no se puede justificar
+    es no haber pensado el diseño.</p>
+
+  <p class="scroll-hint" aria-hidden="true">Desliza para ver toda la tabla →</p>
+  <div class="table-wrap reveal">
+    <table>
+      <thead>
+        <tr><th>Clase</th><th>Responsabilidad</th><th>Colabora con</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><b>DireccionIP</b> <small>dataclass</small></td><td>IPv4 válida. Comparar, convertir a entero y describirse.</td><td>RedCIDR, Paquete</td></tr>
+        <tr><td><b>RedCIDR</b> <small>dataclass</small></td><td>Red y prefijo válidos. Saber si contiene una IP y calcular máscara.</td><td>DireccionIP, CondicionIP</td></tr>
+        <tr><td><b>Puerto</b> <small>dataclass</small></td><td>Puerto 0–65535. Validar y servir como índice entero.</td><td>Paquete, CondicionPuerto</td></tr>
+        <tr><td><b>Protocolo</b> <small>enum</small></td><td>TCP, UDP, ICMP o ANY. Validar y describirse.</td><td>Paquete, CondicionProtocolo</td></tr>
+        <tr><td><b>Paquete</b> <small>dataclass</small></td><td>Los cinco campos: IP/puerto origen, IP/puerto destino y protocolo.</td><td>Condicion, Motor</td></tr>
+        <tr><td><b>Condicion</b> <small>base</small></td><td>Declara <code>coincide(paquete)</code> y la composición <code>&amp;</code>, <code>|</code>, <code>~</code>.</td><td>Regla, CondicionCompuesta</td></tr>
+        <tr><td><b>CondicionIP</b></td><td>Compara origen o destino contra una <code>RedCIDR</code>.</td><td>Paquete, RedCIDR</td></tr>
+        <tr><td><b>CondicionPuerto</b></td><td>Compara origen o destino contra un puerto o rango.</td><td>Paquete, Puerto</td></tr>
+        <tr><td><b>CondicionProtocolo</b></td><td>Compara el protocolo del paquete.</td><td>Paquete, Protocolo</td></tr>
+        <tr><td><b>CondicionCompuesta</b></td><td>Combina condiciones con AND, OR o NOT; se construye con los operadores.</td><td>Condicion</td></tr>
+        <tr><td><b>Accion</b> <small>enum</small></td><td>ALLOW, DENY o DROP.</td><td>Regla, Decisión</td></tr>
+        <tr><td><b>Regla</b></td><td>Identificador, condiciones, acción y estado. Sabe si coincide con un paquete.</td><td>Condicion, Accion</td></tr>
+        <tr><td><b>ConjuntoReglas</b> <small>RuleSet</small></td><td>Colección ordenada e indexable de reglas. Agrega, reemplaza, recorre y busca por ID.</td><td>Regla</td></tr>
+        <tr><td><b>Politica</b> <small>Policy</small></td><td>Evalúa un paquete contra el conjunto: primera coincidencia, default, Decision y análisis.</td><td>ConjuntoReglas, Decision</td></tr>
+        <tr><td><b>Decision</b> <small>dataclass</small></td><td>Acción, regla que coincidió, motivo y paquete.</td><td>Politica, Auditoria</td></tr>
+        <tr><td><b>Hallazgo</b> <small>dataclass</small></td><td>Conflicto, sombra, duplicado o regla inalcanzable; incluye la explicación.</td><td>Politica</td></tr>
+        <tr><td><b>Auditoria</b></td><td>Registro ordenado de decisiones y hallazgos.</td><td>Decision, Hallazgo</td></tr>
+        <tr><td><b>Simulador</b></td><td>Bucle de comandos, impresión y estadísticas. No conoce las reglas.</td><td>Politica, ConjuntoReglas, Auditoria</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="reveal">Declara las clases, dataclasses y firmas antes de implementarlas. En Python no hay headers que
+    compilen, pero un paquete importable con métodos que lanzan <code>NotImplementedError</code> cumple la misma
+    función: el equipo puede avanzar en paralelo y los errores de diseño aparecen pronto.</p>
+
+  <h3>Tres decisiones que debes justificar</h3>
+  <div class="grid g3">
+    <div class="card reveal">
+      <span class="k">Decisión 01</span>
+      <h3>¿Árbol de condiciones o lista plana?</h3>
+      <p>Un árbol con <code>&amp;</code>, <code>|</code> y <code>~</code> es expresivo y polimórfico; una lista plana
+        de condiciones AND es más simple pero no representa alternativas. Elige una y explica el costo.</p>
+    </div>
+    <div class="card reveal">
+      <span class="k">Decisión 02</span>
+      <h3>¿IP propia o <code>ipaddress</code>?</h3>
+      <p>Puedes envolver <code>ipaddress</code> o validar octetos por tu cuenta. En ambos casos,
+        <code>DireccionIP</code> y <code>RedCIDR</code> validan en <code>__post_init__</code> y
+        <code>RedCIDR.__contains__</code> decide pertenencia.</p>
+    </div>
+    <div class="card reveal">
+      <span class="k">Decisión 03</span>
+      <h3>¿Primera coincidencia o mejor coincidencia?</h3>
+      <p>El proyecto usa <b>primera coincidencia</b>: el orden es parte de la política. Si eliges “mejor
+        coincidencia”, debes definir qué significa mejor y documentarlo; no mezcles ambos modelos.</p>
+    </div>
+  </div>
+
+  <div class="callout warn reveal">
+    <span class="ct">Python no tiene <code>private</code></span>
+    <p><code>_atributo</code> es una convención (“no lo toques desde fuera”); <code>__atributo</code> activa
+      <em>name mangling</em>, no una cárcel. El encapsulamiento se logra con una interfaz pequeña y coherente, no con
+      un getter y un setter para cada campo. Si necesitas validar un puerto, una red o una acción, usa
+      <code>@property</code>. Y si implementas <code>__setitem__</code>, valida o delega: <code>reglas["R1"] =
+      regla</code> no debe ser una puerta trasera.</p>
+  </div>
+
+  <div class="callout reveal">
+    <span class="ct">Herencia y contrato</span>
+    <p>Llama a <code>super().__init__(...)</code> en cada condición. Si vieron <code>abc.ABC</code> y
+      <code>@abstractmethod</code>, úsenlo para dejar claro el contrato de <code>coincide</code>; si no, un método
+      base que lanza <code>NotImplementedError</code> cumple el mismo papel. Eviten la herencia múltiple; si la usan,
+      entiendan el MRO y docúmenlo.</p>
+  </div>
+
+  <div class="callout reveal">
+    <span class="ct">Puedes cambiar la propuesta</span>
+    <p>Si tu equipo decide otra arquitectura —por ejemplo, separar un <code>Analizador</code> de la
+      <code>Politica</code> o un <code>ParserReglas</code>— es válido. Lo que se evalúa es que la decisión esté
+      pensada y documentada, no que coincida con este esquema.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     04 · REQUISITOS
+     ============================================================ -->
+<section class="section" id="requisitos">
+  <div class="sec-head reveal">
+    <span class="sec-num" aria-hidden="true">04</span>
+    <div>
+      <div class="sec-label">Requisitos técnicos</div>
+      <h2>Cada tema del curso<br>debe tener un trabajo real.</h2>
+    </div>
+  </div>
+
+  <p class="lead reveal">No basta con que un concepto aparezca en algún archivo: debe resolver un problema de
+    políticas. Esta tabla traduce cada tema visto en clase a un lugar concreto del motor.</p>
+
+  <p class="scroll-hint" aria-hidden="true">Desliza para ver toda la tabla →</p>
+  <div class="table-wrap reveal">
+    <table>
+      <thead>
+        <tr><th>Tema</th><th>Dónde se ve en el motor</th><th>Mínimo</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><b>Clases y objetos</b></td><td><code>Paquete</code>, <code>Regla</code>, <code>Condicion</code>, <code>Politica</code>…</td><td>8+ clases con responsabilidad clara</td></tr>
+        <tr><td><b>Herencia</b></td><td><code>Condicion</code> como base y las condiciones IP/puerto/protocolo/compuesta; <code>super().__init__</code>.</td><td>4 derivadas reales</td></tr>
+        <tr><td><b>Polimorfismo</b></td><td>Cada condición implementa <code>coincide(paquete)</code>; el motor no pregunta el tipo.</td><td>Sin <code>isinstance</code></td></tr>
+        <tr><td><b>Encapsulamiento</b></td><td>Convención <code>_</code>, interfaz pública mínima, estado por métodos.</td><td>Sin estado público sin control</td></tr>
+        <tr><td><b>Getters y setters</b></td><td>Atributo público hasta que haya validación o cálculo; entonces <code>@property</code>.</td><td>Al menos 2 properties</td></tr>
+        <tr><td><b>Property con setter</b></td><td>Validar puerto, prefijo, acción o estado habilitado antes de asignar.</td><td>Al menos 2 con validación</td></tr>
+        <tr><td><b>Dunder methods</b></td><td><code>__str__</code>, <code>__repr__</code>, <code>__eq__</code>, <code>__hash__</code>, <code>__len__</code>, <code>__iter__</code>, <code>__contains__</code>.</td><td>Al menos 3 con propósito</td></tr>
+        <tr><td><b>Sobrecarga de operadores</b></td><td><code>__and__</code>, <code>__or__</code> y <code>__invert__</code> para componer condiciones.</td><td>Al menos 1 además de <code>__init__</code></td></tr>
+        <tr><td><b><code>__getitem__</code></b></td><td><code>reglas[0]</code>, <code>reglas["R1"]</code>, <code>paquete["dst_port"]</code>.</td><td>Al menos 1</td></tr>
+        <tr><td><b><code>__setitem__</code></b></td><td><code>reglas["R1"] = regla</code>, con validación.</td><td>Al menos 1</td></tr>
+        <tr><td><b><code>__index__</code></b></td><td><code>Puerto</code> como índice entero; <code>DireccionIP</code> como entero de 32 bits.</td><td>Al menos 1 justificado</td></tr>
+        <tr><td><b><code>@classmethod</code></b></td><td>Fábrica: <code>Regla.desde_texto()</code>, <code>ConjuntoReglas.desde_json()</code>.</td><td>Al menos 1</td></tr>
+        <tr><td><b><code>@staticmethod</code></b></td><td>Auxiliar: <code>es_ip_valida()</code>, <code>puerto_valido()</code>, <code>parsear_protocolo()</code>.</td><td>Al menos 1</td></tr>
+        <tr><td><b><code>@dataclass</code></b></td><td><code>DireccionIP</code>, <code>Paquete</code>, <code>Decision</code>; <code>frozen</code>, <code>field</code>, <code>__post_init__</code>.</td><td>Al menos 1 con validación</td></tr>
+        <tr><td><b>Tipos de argumentos</b></td><td>Posicionales, keyword, por defecto, <code>*args</code>, <code>**kwargs</code> y keyword-only.</td><td>1 keyword-only + 1 <code>*args</code>/<code>**kwargs</code> justificado</td></tr>
+        <tr><td><b>Type hints</b></td><td>Anotaciones en métodos públicos y colecciones: <code>list[Regla]</code>, <code>Decision | None</code>.</td><td>Recomendado</td></tr>
+        <tr><td><b>Punto de entrada</b></td><td><code>if __name__ == "__main__":</code> y un paquete importable.</td><td>Obligatorio</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout warn reveal">
+    <span class="ct">Cinco precisiones de lenguaje</span>
+    <ul>
+      <li><b>Python no sobrecarga métodos por firma.</b> Si defines dos <code>evaluar</code>, el segundo reemplaza al
+        primero. Usa argumentos por defecto, <code>*args</code>, <code>**kwargs</code> o
+        <code>functools.singledispatch</code> (opcional). La “sobrecarga de get/set” se hace con
+        <b><code>@property</code></b> y su <code>@x.setter</code>.</li>
+      <li><b>Los dunders son la sobrecarga de operadores.</b> <code>__str__</code> es para el usuario;
+        <code>__repr__</code> para depurar. Si defines <code>__eq__</code> y quieres usar la IP como clave, define
+        también <code>__hash__</code>. La composición de condiciones vive en <code>__and__</code>,
+        <code>__or__</code> y <code>__invert__</code>.</li>
+      <li><b><code>@dataclass</code> no valida.</b> Genera <code>__init__</code>, <code>__repr__</code> y
+        <code>__eq__</code>; la validación va en <code>__post_init__</code> o en properties. Cuidado con los
+        defaults mutables (<code>field(default_factory=...)</code>) y con la herencia de dataclasses: los campos con
+        default van al final.</li>
+      <li><b><code>@classmethod</code> no es <code>@staticmethod</code>.</b> El primero recibe <code>cls</code> y
+        sirve para fábricas; el segundo no recibe nada y es una función auxiliar. No uses <code>@staticmethod</code>
+        si necesitas la clase. Ambos se piden: uno para construir, otro para una regla auxiliar.</li>
+      <li><b>Indexación coherente.</b> <code>__getitem__</code>, <code>__setitem__</code> y <code>__index__</code>
+        deben hablar de la misma clave (índice, ID o puerto) y del mismo índice (0..N o 0..65535).
+        <code>__index__</code> devuelve un <code>int</code>; <code>__setitem__</code> valida o delega. Si
+        <code>reglas["R1"] = regla</code> se salta las reglas, el operador sobra.</li>
+    </ul>
+  </div>
+
+  <h3>Mínimos de la consigna</h3>
+  <div class="grid g2">
+    <div class="card reveal">
+      <h3>Exigidos</h3>
+      <ul class="ticks diamond">
+        <li><b>8+ clases</b> con responsabilidad clara.</li>
+        <li><b>Herencia</b>: <code>Condicion</code> + IP, puerto, protocolo y compuesta.</li>
+        <li><b>Polimorfismo real</b>, sin cadenas de <code>isinstance</code>.</li>
+        <li>Al menos <b>3 dunders</b> con propósito.</li>
+        <li><b><code>__getitem__</code>, <code>__setitem__</code> y <code>__index__</code></b> con propósito.</li>
+        <li>Al menos <b>2 properties</b> con setter validado.</li>
+        <li>Al menos <b>1 <code>classmethod</code></b> y <b>1 <code>staticmethod</code></b>.</li>
+        <li>Al menos <b>1 dataclass</b> con validación.</li>
+        <li>Al menos <b>1 operador</b> sobrecargado.</li>
+        <li><b>1 keyword-only</b> y <b>1 <code>*args</code>/<code>**kwargs</code></b> justificado.</li>
+        <li><code>if __name__ == "__main__":</code> como punto de entrada.</li>
+      </ul>
+    </div>
+    <div class="card reveal">
+      <h3>También deben aparecer</h3>
+      <ul class="ticks diamond">
+        <li><b>Encapsulamiento</b> con <code>_</code> y properties donde haga falta.</li>
+        <li><b>Getters y setters</b> solo cuando validan o calculan.</li>
+        <li><b>Atributos de instancia</b> separados de los de clase.</li>
+        <li><b><code>super().__init__</code></b> en cada derivada.</li>
+        <li><b><code>__str__</code> y <code>__repr__</code></b> legibles.</li>
+        <li><b>Indexación coherente</b> si usas las tres variantes.</li>
+        <li><b>Type hints</b> en la interfaz pública (recomendado).</li>
+        <li><b>Sin <code>isinstance</code></b> para evaluar condiciones.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>¿Getter, setter o atributo público?</h3>
+  <p class="reveal">En Python no se escriben getters y setters “por reflejo”. La decisión depende de si hay que
+    validar, calcular o simplemente leer.</p>
+  <p class="scroll-hint" aria-hidden="true">Desliza para ver toda la tabla →</p>
+  <div class="table-wrap reveal">
+    <table>
+      <thead><tr><th>Necesitas</th><th>Herramienta</th><th>Ejemplo en el motor</th></tr></thead>
+      <tbody>
+        <tr><td>Leer un dato sin validación</td><td>Atributo público</td><td><code>paquete.protocolo</code></td></tr>
+        <tr><td>Calcular o derivar un valor</td><td><code>@property</code> (solo getter)</td><td><code>red.mascara</code></td></tr>
+        <tr><td>Validar antes de asignar</td><td><code>@property</code> + setter</td><td><code>puerto.valor = 443</code></td></tr>
+        <tr><td>Ejecutar una acción con efecto</td><td>Método</td><td><code>politica.evaluar(paquete)</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Dunders que sí cuentan</h3>
+  <p class="reveal">No se trata de llenar la clase de métodos mágicos: cada uno debe hacer que el modelo se lea
+    mejor. Estos son los que tienen sentido en un motor de políticas.</p>
+  <p class="scroll-hint" aria-hidden="true">Desliza para ver toda la tabla →</p>
+  <div class="table-wrap reveal">
+    <table>
+      <thead><tr><th>Dunder</th><th>Para qué</th><th>En el motor</th></tr></thead>
+      <tbody>
+        <tr><td><code>__str__</code> / <code>__repr__</code></td><td>Imprimir y depurar</td><td><code>print(reglas["R1"])</code></td></tr>
+        <tr><td><code>__eq__</code></td><td>Igualdad con sentido</td><td>Comparar IPs, puertos o reglas</td></tr>
+        <tr><td><code>__hash__</code></td><td>Usar como clave</td><td>IPs en un <code>set</code> o <code>dict</code></td></tr>
+        <tr><td><code>__and__</code> / <code>__or__</code> / <code>__invert__</code></td><td>Componer condiciones</td><td><code>src10 &amp; tcp &amp; dst443</code></td></tr>
+        <tr><td><code>__len__</code></td><td>Tamaño</td><td>Reglas en la política</td></tr>
+        <tr><td><code>__iter__</code></td><td>Recorrer</td><td>Reglas en orden</td></tr>
+        <tr><td><code>__getitem__</code></td><td>Indexar</td><td><code>reglas[0]</code>, <code>reglas["R1"]</code></td></tr>
+        <tr><td><code>__setitem__</code></td><td>Asignar por clave</td><td><code>reglas["R1"] = regla</code> (validando)</td></tr>
+        <tr><td><code>__index__</code></td><td>Actuar como índice entero</td><td><code>Puerto</code> → 443; IP → entero de 32 bits</td></tr>
+        <tr><td><code>__contains__</code></td><td>Pertenencia</td><td><code>"R1" in reglas</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Tipos de argumentos en el proyecto</h3>
+  <p class="reveal">Los argumentos no son un adorno: son la interfaz de tus métodos. Usa cada tipo cuando aporte
+    claridad, no para impresionar.</p>
+  <p class="scroll-hint" aria-hidden="true">Desliza para ver toda la tabla →</p>
+  <div class="table-wrap reveal">
+    <table>
+      <thead><tr><th>Tipo</th><th>Ejemplo</th><th>Cuándo usarlo</th></tr></thead>
+      <tbody>
+        <tr><td>Posicional</td><td><code>evaluar(paquete, perfil)</code></td><td>El orden es evidente y hay pocos parámetros.</td></tr>
+        <tr><td>Keyword</td><td><code>evaluar(paquete, explicar=True)</code></td><td>La llamada se explica sola.</td></tr>
+        <tr><td>Por defecto</td><td><code>def evaluar(..., explicar=False)</code></td><td>Hay un valor razonable y frecuente.</td></tr>
+        <tr><td>Keyword-only</td><td><code>def evaluar(self, paquete, *, explicar=False, **opciones)</code></td><td>Obligas a nombrar opciones que cambian el comportamiento.</td></tr>
+        <tr><td><code>*args</code></td><td><code>reglas.agregar(*nuevas)</code></td><td>Una cantidad variable de elementos del mismo tipo.</td></tr>
+        <tr><td><code>**kwargs</code></td><td><code>ConjuntoReglas.desde_json(..., **opciones)</code></td><td>Configuración opcional o reenvío controlado.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================
+     05 · ALCANCE
+     ============================================================ -->
+<section class="section" id="alcance">
+  <div class="sec-head reveal">
+    <span class="sec-num" aria-hidden="true">05</span>
+    <div>
+      <div class="sec-label">El alcance</div>
+      <h2>Primero completo.<br>Después ambicioso.</h2>
+    </div>
+  </div>
+
+  <p class="lead reveal">El proyecto tiene dos niveles. El primero es obligatorio y define la calificación base; el
+    segundo suma puntos, pero solo si el primero funciona de verdad.</p>
+
+  <div class="grid g2">
+    <div class="card reveal" style="border-color:rgba(168,208,141,.35)">
+      <span class="k">● Nivel obligatorio · Intermedio</span>
+      <h3>El motor de políticas</h3>
+      <ul class="ticks diamond">
+        <li>Al menos 8 reglas ordenadas con identificador.</li>
+        <li>Condiciones de IP, puerto y protocolo.</li>
+        <li>Composición con AND, OR y NOT.</li>
+        <li>Paquete de cinco campos y evaluación sin efectos.</li>
+        <li>Primera coincidencia y política por defecto.</li>
+        <li>Decisión con acción, regla y motivo.</li>
+        <li>Detección básica de conflictos y reglas sombreadas.</li>
+      </ul>
+      <div class="out"><b>Definición de terminado:</b> cada paquete termina con una acción y una explicación; el
+        reporte detecta al menos un conflicto y una sombra en un caso de prueba.</div>
+    </div>
+    <div class="card reveal" style="border-color:rgba(217,178,106,.32)">
+      <span class="k" style="color:var(--gold)">★ Nivel adicional · Opcional</span>
+      <h3>Desafíos avanzados</h3>
+      <ul class="ticks diamond">
+        <li><b>Stateful firewall:</b> seguimiento de conexiones establecidas.</li>
+        <li><b>NAT:</b> traducción de direcciones y puertos.</li>
+        <li><b>Zonas:</b> confianza, DMZ e interior.</li>
+        <li><b>Rate limiting:</b> límites por IP o por regla.</li>
+        <li><b>IPv6:</b> direcciones y prefijos de 128 bits.</li>
+        <li><b>Cobertura completa:</b> análisis de sombras más allá de los casos simples.</li>
+        <li><b>Guardar y cargar:</b> política y paquetes en JSON.</li>
+        <li><b>CLI con <code>argparse</code>:</b> modo interactivo y modo por lotes.</li>
+      </ul>
+      <div class="out"><b>Condición:</b> cada extra debe estar integrado, documentado y no romper el diseño existente.</div>
+    </div>
+  </div>
+
+  <div class="callout stop reveal">
+    <span class="ct">Las dos reglas que más se olvidan</span>
+    <p><b>Primera coincidencia:</b> gana la primera regla que coincide, no la más específica. Si una regla amplia
+      está antes que una específica, la específica nunca se evalúa: es una regla sombreada. <b>Default:</b> si
+      ninguna coincide, se aplica la política por defecto; un default allow sin justificar es una decisión
+      peligrosa.</p>
+  </div>
+
+  <div class="callout warn reveal">
+    <span class="ct">Cómo se gana la bonificación</span>
+    <p>La bonificación no sustituye requisitos ni compensa funcionalidades incompletas. Un extra a medias —por
+      ejemplo, un stateful firewall que no distingue conexiones— resta más de lo que suma. Elige pocos extras y
+      hazlos bien.</p>
+  </div>
+
+  <div class="callout stop reveal">
+    <span class="ct">Lo que no cuenta como extra</span>
+    <p>Cambiar colores, agregar un menú vistoso o imprimir las reglas con dibujos es presentación, no una
+      funcionalidad de políticas. Está bien, pero no es el nivel avanzado.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     06 · PROCESO
+     ============================================================ -->
+<section class="section" id="proceso">
+  <div class="sec-head reveal">
+    <span class="sec-num" aria-hidden="true">06</span>
+    <div>
+      <div class="sec-label">Proceso y equipo</div>
+      <h2>Pasos sugeridos para la semana.</h2>
+    </div>
+  </div>
+
+  <p class="lead reveal">No es un cronograma: es un orden de construcción. Con una semana de trabajo, cierra cada
+    paso antes de abrir el siguiente. Si algo se atrasa, reduce el alcance —menos extras, menos adornos—, no la
+    calidad de lo obligatorio.</p>
+
+  <div class="steps reveal">
+    <div class="step">
+      <div class="wk">Paso 01</div>
+      <h3>Modelo y condiciones</h3>
+      <p><code>DireccionIP</code>, <code>RedCIDR</code>, <code>Puerto</code>, <code>Paquete</code> y las condiciones
+        básicas. Composición con <code>&amp;</code>, <code>|</code> y <code>~</code>. Pruebas de coincidencia.</p>
+      <div class="out"><b>Entregable:</b> condiciones que aceptan y rechazan paquetes correctamente.</div>
+    </div>
+    <div class="step">
+      <div class="wk">Paso 02</div>
+      <h3>Reglas y política</h3>
+      <p><code>Regla</code>, <code>Politica</code>, primera coincidencia, default y <code>Decision</code>. La consola
+        ya puede evaluar un paquete y explicar el resultado.</p>
+      <div class="out"><b>Entregable:</b> un paquete termina en ALLOW, DENY o DROP con una razón.</div>
+    </div>
+    <div class="step">
+      <div class="wk">Paso 03</div>
+      <h3>Análisis y CLI</h3>
+      <p>Conflictos, reglas sombreadas y auditoría. Comandos para listar, evaluar, explicar y agregar reglas. Aquí
+        aparece la mayor parte de la integración.</p>
+      <div class="out"><b>Entregable:</b> reporte de hallazgos y traza de decisiones.</div>
+    </div>
+    <div class="step">
+      <div class="wk">Paso 04</div>
+      <h3>Cierre, pruebas y demo</h3>
+      <p>Casos límite, extras elegidos, README, documentación y ensayo de la demostración.</p>
+      <div class="out"><b>Entregable:</b> motor completo + README + video o demo presencial.</div>
+    </div>
+  </div>
+
+  <h3>Reparto sugerido del equipo</h3>
+  <p class="reveal">Cuatro roles, todos escriben código y todos deben poder explicar el sistema completo. Si alguien
+    solo “hizo su parte” y no entiende el resto, la demo lo va a evidenciar.</p>
+  <div class="grid g4">
+    <div class="card reveal"><span class="k">Rol 01</span><h3>Arquitectura</h3><p>Modelo de clases, módulos, integración y coherencia del diseño.</p></div>
+    <div class="card reveal"><span class="k">Rol 02</span><h3>Condiciones</h3><p>IP, CIDR, puertos, protocolos y composición.</p></div>
+    <div class="card reveal"><span class="k">Rol 03</span><h3>Política y análisis</h3><p>Reglas, primera coincidencia, default, conflictos y sombras.</p></div>
+    <div class="card reveal"><span class="k">Rol 04</span><h3>QA y documentación</h3><p>Casos de prueba, README, evidencias y guion de la demo.</p></div>
+  </div>
+
+  <h3>Casos de prueba mínimos</h3>
+  <p class="reveal">Si estos once escenarios pasan, tu núcleo es sólido. Automatízalos con <code>assert</code> o
+    <code>pytest</code> si puedes; si no, documenta la evidencia.</p>
+  <p class="scroll-hint" aria-hidden="true">Desliza para ver toda la tabla →</p>
+  <div class="table-wrap reveal">
+    <table>
+      <thead><tr><th>#</th><th>Escenario</th><th>Resultado esperado</th></tr></thead>
+      <tbody>
+        <tr><td class="num-cell">01</td><td>IP, CIDR o puerto inválido</td><td>Rechazado con mensaje</td></tr>
+        <tr><td class="num-cell">02</td><td>Condición IP que coincide / no coincide</td><td>True / False</td></tr>
+        <tr><td class="num-cell">03</td><td>Condición de puerto y protocolo</td><td>True / False según el paquete</td></tr>
+        <tr><td class="num-cell">04</td><td>Composición AND, OR y NOT</td><td>Resultado lógico correcto</td></tr>
+        <tr><td class="num-cell">05</td><td>Regla amplia antes que una específica</td><td>Gana la primera; la específica queda sombreada</td></tr>
+        <tr><td class="num-cell">06</td><td>Ninguna regla coincide</td><td>Se aplica la default</td></tr>
+        <tr><td class="num-cell">07</td><td>Dos reglas con misma condición y acción distinta</td><td>Se reporta conflicto</td></tr>
+        <tr><td class="num-cell">08</td><td>Regla posterior cubierta por una anterior</td><td>Se reporta sombra</td></tr>
+        <tr><td class="num-cell">09</td><td>Paquete evaluado dos veces</td><td>Misma decisión, sin efectos laterales</td></tr>
+        <tr><td class="num-cell">10</td><td><code>reglas[0]</code>, <code>reglas["R1"]</code>, <code>puerto.__index__</code></td><td>Devuelven la regla o el entero correcto</td></tr>
+        <tr><td class="num-cell">11</td><td>Reemplazar una regla con <code>reglas["R1"] = regla</code></td><td>Se valida y se reemplaza</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout reveal">
+    <span class="ct">Hábito que salva entregas</span>
+    <p>Ejecuta el programa y las pruebas al final de cada sesión. Un <code>SyntaxError</code> o un import roto que
+      pasa un día entero escondido cuesta más que hacer un commit pequeño. Integra temprano, aunque sea feo.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     07 · ENTREGABLES
+     ============================================================ -->
+<section class="section" id="entregables">
+  <div class="sec-head reveal">
+    <span class="sec-num" aria-hidden="true">07</span>
+    <div>
+      <div class="sec-label">Entregables</div>
+      <h2>Lo que se entrega.</h2>
+    </div>
+  </div>
+
+  <p class="lead reveal">Marca cada elemento cuando esté listo. El progreso se guarda en este navegador, así que
+    puedes usar la página como lista de control mientras desarrollas el proyecto.</p>
+
+  <ul class="checklist" data-checklist="entrega">
+    <li><label><input type="checkbox" data-key="codigo"><span><b>Código fuente completo</b> (<code>.py</code>), ejecutable desde cero.</span></label></li>
+    <li><label><input type="checkbox" data-key="doc"><span><b>Documento breve de arquitectura:</b> responsabilidad de cada clase y decisiones justificadas.</span></label></li>
+    <li><label><input type="checkbox" data-key="dunders"><span><b>Tabla de dunders, operadores e indexación:</b> cuáles implementaron y para qué sirve cada uno.</span></label></li>
+    <li><label><input type="checkbox" data-key="properties"><span><b>Tabla de properties, classmethods, staticmethods y dataclasses:</b> dónde están y qué validan o generan.</span></label></li>
+    <li><label><input type="checkbox" data-key="pruebas"><span><b>Evidencia de pruebas:</b> condiciones, primera coincidencia, default, conflictos y sombras.</span></label></li>
+    <li><label><input type="checkbox" data-key="readme"><span><b>README</b> con versión de Python, ejecución, formato de reglas y comandos.</span></label></li>
+    <li><label><input type="checkbox" data-key="demo"><span><b>Demostración</b> en video o presencial, con explicación del diseño.</span></label></li>
+    <li><label><input type="checkbox" data-key="extras"><span><b>Extras documentados</b> (si aplica): regla implementada y cómo se probó.</span></label></li>
+  </ul>
+
+  <div class="check-progress">
+    <div class="pbar" aria-hidden="true"><i></i></div>
+    <span class="js-count">0 / 8</span>
+    <button class="reset" type="button">Reiniciar</button>
+  </div>
+
+  <h3>Estructura de carpetas sugerida</h3>
+  <p class="reveal">Separa el paquete <code>ruleset/</code> (con <code>__init__.py</code>), el modelo
+    (<code>modelo/</code>), la presentación y comandos (<code>vista/</code>), las pruebas
+    (<code>tests/</code>) y un <code>README.md</code>. Un <code>pyproject.toml</code> es opcional. No es
+    obligatorio, pero un repositorio ordenado comunica madurez.</p>
+
+  <div class="callout warn reveal">
+    <span class="ct">Antes de entregar, comprueba</span>
+    <ul>
+      <li>Funciona en un entorno limpio, con el comando del README.</li>
+      <li>No hay <code>.venv/</code>, <code>__pycache__/</code>, <code>.pyc</code> ni archivos personales en el repositorio.</li>
+      <li>No hay sockets ni cambios en el firewall del sistema: todo es simulado.</li>
+      <li>El programa no se cierra ni muestra un <em>traceback</em> ante una entrada inválida.</li>
+      <li>La explicación de arquitectura coincide con el código entregado.</li>
+      <li>Puedes explicar cualquier línea que hayas entregado.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================
+     08 · EVALUACIÓN
+     ============================================================ -->
+<section class="section" id="evaluacion">
+  <div class="sec-head reveal">
+    <span class="sec-num" aria-hidden="true">08</span>
+    <div>
+      <div class="sec-label">Evaluación</div>
+      <h2>Dónde están los puntos.</h2>
+    </div>
+  </div>
+
+  <p class="lead reveal">Se evalúa el resultado y también la calidad del diseño. Un programa que “funciona” pero
+    concentra todo en una clase no demuestra el aprendizaje del curso.</p>
+
+  <div class="rubric reveal">
+    <div class="rrow">
+      <div class="rtop"><span>Arquitectura y modelo de clases</span><strong>15%</strong></div>
+      <div class="rbar" aria-hidden="true"><i style="width:75%"></i></div>
+      <p class="rnote">Responsabilidades separadas, clases coherentes y decisiones de diseño justificadas.</p>
+    </div>
+    <div class="rrow">
+      <div class="rtop"><span>Encapsulamiento, properties y getters/setters</span><strong>15%</strong></div>
+      <div class="rbar" aria-hidden="true"><i style="width:75%"></i></div>
+      <p class="rnote">Atributos públicos cuando no hay validación; properties cuando sí; setters que rechazan estados inválidos.</p>
+    </div>
+    <div class="rrow">
+      <div class="rtop"><span>Herencia y polimorfismo</span><strong>15%</strong></div>
+      <div class="rbar" aria-hidden="true"><i style="width:75%"></i></div>
+      <p class="rnote">Jerarquía real de condiciones y ausencia de cadenas de <code>isinstance</code> en el motor.</p>
+    </div>
+    <div class="rrow">
+      <div class="rtop"><span>Dunders, operadores e indexación</span><strong>15%</strong></div>
+      <div class="rbar" aria-hidden="true"><i style="width:75%"></i></div>
+      <p class="rnote">Tres o más dunders con propósito; composición con <code>&amp;</code>, <code>|</code>, <code>~</code>; indexación coherente.</p>
+    </div>
+    <div class="rrow">
+      <div class="rtop"><span>classmethod, staticmethod, dataclass y argumentos</span><strong>10%</strong></div>
+      <div class="rbar" aria-hidden="true"><i style="width:50%"></i></div>
+      <p class="rnote">Fábricas, helpers, value objects y firmas claras; no decoradores decorativos.</p>
+    </div>
+    <div class="rrow">
+      <div class="rtop"><span>Reglas y funcionamiento de la política</span><strong>20%</strong></div>
+      <div class="rbar" aria-hidden="true"><i style="width:100%"></i></div>
+      <p class="rnote">Condiciones, primera coincidencia, default, decisiones explicadas y detección de conflictos/sombras.</p>
+    </div>
+    <div class="rrow">
+      <div class="rtop"><span>Documentación y demostración</span><strong>10%</strong></div>
+      <div class="rbar" aria-hidden="true"><i style="width:50%"></i></div>
+      <p class="rnote">README útil, explicación del diseño y capacidad de responder preguntas.</p>
+    </div>
+    <div class="rrow rtotal">
+      <div class="rtop"><span><strong>TOTAL</strong></span><strong>100%</strong></div>
+      <div class="rbar" aria-hidden="true"><i style="width:100%"></i></div>
+    </div>
+  </div>
+
+  <div class="callout reveal">
+    <span class="ct">Cómo se ve un proyecto de 10</span>
+    <ul>
+      <li>El paquete nunca queda sin decisión: hay acción, regla y motivo.</li>
+      <li>Agregar un tipo de condición solo requiere una clase derivada, no tocar el motor ni añadir un <code>isinstance</code>.</li>
+      <li>La primera coincidencia y la default son explícitas y están probadas.</li>
+      <li>El reporte detecta un conflicto y una sombra con una explicación, no solo un conteo.</li>
+      <li>La demo explica por qué cada dunder, classmethod, staticmethod o dataclass está ahí.</li>
+    </ul>
+  </div>
+
+  <div class="callout warn reveal">
+    <span class="ct">Bonificación</span>
+    <p>Los extras del nivel avanzado pueden otorgar puntos adicionales si el sistema obligatorio está completo y
+      funciona. La bonificación no compensa requisitos faltantes ni funcionalidades a medias.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     09 · ERRORES
+     ============================================================ -->
+<section class="section" id="errores">
+  <div class="sec-head reveal">
+    <span class="sec-num" aria-hidden="true">09</span>
+    <div>
+      <div class="sec-label">Errores comunes</div>
+      <h2>Ocho formas de arruinar<br>un buen proyecto.</h2>
+    </div>
+  </div>
+
+  <p class="lead reveal">Todos estos errores se ejecutan. Varios incluso “funcionan” en el caso feliz. El problema
+    aparece en la demo, en la revisión del código o cuando hay que cambiar algo.</p>
+
+  <div class="grid g2">
+    <div class="card err reveal">
+      <h3>1 · La clase Dios</h3>
+      <p class="sym">Un <code>main.py</code> de 800 líneas o una clase <code>Simulador</code> que hace todo: leer,
+        validar, evaluar, imprimir y decidir.</p>
+      <p class="fix"><b>Arreglo</b>Reparte por responsabilidad: condición, regla, política, motor, CLI. Si una clase
+        necesita explicar cinco cosas, son cinco clases.</p>
+    </div>
+    <div class="card err reveal">
+      <h3>2 · Cadenas de <code>isinstance</code></h3>
+      <p class="sym">El motor pregunta <code>isinstance(condicion, CondicionIP)</code> para evaluar. La herencia
+        existe, pero no se usa.</p>
+      <p class="fix"><b>Arreglo</b>Un método <code>coincide</code> en <code>Condicion</code> y una implementación por
+        derivada. La regla solo compone y pregunta.</p>
+    </div>
+    <div class="card err reveal">
+      <h3>3 · Reglas e IPs hardcodeadas</h3>
+      <p class="sym">La política vive en el <code>main</code>, con IPs mágicas y reglas escritas a mano. Cambiar una
+        regla rompe todo.</p>
+      <p class="fix"><b>Arreglo</b>Modela reglas y condiciones; carga desde un formato declarado o una fábrica. El
+        motor no conoce reglas concretas.</p>
+    </div>
+    <div class="card err reveal">
+      <h3>4 · Estado compartido</h3>
+      <p class="sym"><code>reglas = []</code> o <code>decisiones = []</code> a nivel de clase: todas las políticas
+        escriben sobre el mismo estado. O un default mutable en <code>__init__</code>.</p>
+      <p class="fix"><b>Arreglo</b>Inicializa en <code>__init__</code>; usa
+        <code>field(default_factory=list)</code> en dataclasses. Un atributo de clase solo para constantes.</p>
+    </div>
+    <div class="card err reveal">
+      <h3>5 · Getters/setters para todo</h3>
+      <p class="sym"><code>get_ip()</code> y <code>set_ip()</code> para cada campo, sin validación ni cálculo. O
+        peor: un setter que acepta cualquier puerto.</p>
+      <p class="fix"><b>Arreglo</b>Atributo público por defecto; <code>@property</code> cuando haya validación o un
+        valor derivado. Valida puerto, CIDR y acción.</p>
+    </div>
+    <div class="card err reveal">
+      <h3>6 · <code>__eq__</code> sin <code>__hash__</code></h3>
+      <p class="sym">Defines igualdad para IPs o puertos, pero el objeto deja de ser hashable o cambia de hash al
+        mutar. Usarlo como clave de un <code>dict</code> se vuelve impredecible.</p>
+      <p class="fix"><b>Arreglo</b>Si el objeto es un valor, hazlo inmutable (<code>frozen=True</code>) y define
+        ambos. No uses objetos mutables como claves.</p>
+    </div>
+    <div class="card err reveal">
+      <h3>7 · Dataclass mal usada</h3>
+      <p class="sym">Default mutable sin <code>default_factory</code>, un puerto que nunca valida, o campos con
+        default antes que campos sin default.</p>
+      <p class="fix"><b>Arreglo</b>Usa <code>field(default_factory=...)</code>, ordena los campos y valida en
+        <code>__post_init__</code>. Si hay comportamiento complejo, quizá no sea una dataclass.</p>
+    </div>
+    <div class="card err reveal">
+      <h3>8 · Copiar sin entender</h3>
+      <p class="sym">Código de internet o de IA que se ejecuta, pero nadie del equipo puede explicar. A veces se
+        esconde detrás de <code>*args</code> y <code>**kwargs</code> que nadie pidió.</p>
+      <p class="fix"><b>Arreglo</b>Si lo usas, úsalo para aprender: reescríbelo, pruébalo y defiende cada decisión.
+        Una firma explícita suele ser mejor que una flexible sin propósito.</p>
+    </div>
+  </div>
+
+  <div class="callout reveal">
+    <span class="ct">Ejecuta y revisa</span>
+    <p>Corre el programa con <code>python -X dev</code> para ver recursos y advertencias, y usa
+      <code>ruff</code> o <code>flake8</code> para estilo. Si tu proyecto se ejecuta limpio y sin warnings, ya vas
+      por delante.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     10 · RECURSOS
+     ============================================================ -->
+<section class="section" id="recursos">
+  <div class="sec-head reveal">
+    <span class="sec-num" aria-hidden="true">10</span>
+    <div>
+      <div class="sec-label">Recursos y detalles</div>
+      <h2>Lo que salva la entrega.</h2>
+    </div>
+  </div>
+
+  <p class="lead reveal">Detalles pequeños que cuestan puntos: una IP que no se valida, una regla que nunca se
+    evalúa, el programa que no corre en otra máquina. Aquí están resueltos.</p>
+
+  <h3>1 · Entorno y ejecución</h3>
+  <p class="reveal">Un entorno virtual evita que el proyecto dependa de lo que ya está instalado en la máquina.
+    Con biblioteca estándar no necesitas instalar nada más.</p>
+  <div class="code reveal">
+    <div class="code-head"><span>Windows (PowerShell)</span><button class="copy" type="button">Copiar</button></div>
+<pre><code>python -m venv .venv
+.venv\Scripts\Activate.ps1
+python main.py</code></pre>
+  </div>
+  <div class="code reveal">
+    <div class="code-head"><span>macOS / Linux</span><button class="copy" type="button">Copiar</button></div>
+<pre><code>python3 -m venv .venv
+source .venv/bin/activate
+python main.py</code></pre>
+  </div>
+  <p class="small reveal">El README debe incluir <b>un</b> comando que funcione en una máquina limpia. Si usas
+    <code>pytest</code>, añade también <code>python -m pytest</code>; si no, documenta cómo ejecutar tus pruebas.</p>
+
+  <h3>2 · La biblioteca estándar: <code>ipaddress</code></h3>
+  <p class="reveal">Puedes usarla para validar direcciones y redes, o envolverla dentro de tus propias
+    <code>DireccionIP</code> y <code>RedCIDR</code>. Lo importante es que tu modelo siga siendo el dueño de las
+    reglas; la biblioteca es una herramienta, no el diseño.</p>
+  <div class="code reveal">
+    <div class="code-head"><span>ipaddress.py</span><button class="copy" type="button">Copiar</button></div>
+<pre><code>from ipaddress import ip_address, ip_network
+
+red = ip_network("10.0.0.0/8")
+ip = ip_address("10.0.1.5")
+
+print(ip in red)            # True
+print(red.network_address)  # 10.0.0.0
+print(red.prefixlen)        # 8</code></pre>
+  </div>
+
+  <h3>3 · Recordatorio de notación</h3>
+  <p class="scroll-hint" aria-hidden="true">Desliza para ver toda la tabla →</p>
+  <div class="table-wrap reveal">
+    <table>
+      <thead><tr><th>Notación</th><th>Significado</th><th>Ejemplo</th></tr></thead>
+      <tbody>
+        <tr><td><code>10.0.1.0/24</code></td><td>Red con prefijo de 24 bits</td><td>256 direcciones</td></tr>
+        <tr><td><code>0.0.0.0/0</code></td><td>Cualquier dirección</td><td>Regla “any”</td></tr>
+        <tr><td><code>0..65535</code></td><td>Rango válido de puertos</td><td><code>443</code>, <code>5000-5010</code></td></tr>
+        <tr><td><code>tcp</code> / <code>udp</code> / <code>icmp</code></td><td>Protocolo del paquete</td><td><code>tcp</code></td></tr>
+        <tr><td>Primera coincidencia</td><td>Gana la primera regla que coincide</td><td>El orden es la política</td></tr>
+        <tr><td>Default</td><td>Acción si ninguna regla coincide</td><td><code>deny</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>4 · Preguntas frecuentes</h3>
+  <div class="reveal">
+    <details class="faq">
+      <summary>¿Puedo usar <code>ipaddress</code>?</summary>
+      <p>Sí. Es de la biblioteca estándar y resuelve validación, prefijos y pertenencia a una red. Puedes envolverla
+        en tus dataclasses o usarla en los <code>@staticmethod</code>. Documenta la decisión: la biblioteca no
+        reemplaza el modelo de clases.</p>
+    </details>
+    <details class="faq">
+      <summary>¿Dataclass o clase normal para una IP o un puerto?</summary>
+      <p>Son valores: <code>@dataclass(frozen=True)</code> es una buena elección. La validación va en
+        <code>__post_init__</code>. Una condición, una regla o la política tienen comportamiento y estado, así que
+        son clases normales.</p>
+    </details>
+    <details class="faq">
+      <summary>¿Necesito getters y setters para todos los atributos?</summary>
+      <p>No. Empieza con atributos públicos y añade <code>@property</code> cuando necesites validar (puerto, CIDR,
+        acción) o calcular (máscara, red, broadcast). Un getter/setter para todo es ruido, no encapsulamiento.</p>
+    </details>
+    <details class="faq">
+      <summary>¿Cuándo uso <code>@classmethod</code> y cuándo <code>@staticmethod</code>?</summary>
+      <p><code>@classmethod</code> recibe <code>cls</code> y sirve para fábricas: <code>Regla.desde_texto()</code>,
+        <code>ConjuntoReglas.desde_json()</code>. <code>@staticmethod</code> no recibe la clase ni la instancia y sirve para
+        auxiliares: <code>es_ip_valida()</code>, <code>puerto_valido()</code>. Si necesitas la clase, no es static.</p>
+    </details>
+    <details class="faq">
+      <summary>¿Dónde uso <code>*args</code> y <code>**kwargs</code>?</summary>
+      <p>Cuando de verdad necesitas una cantidad variable de argumentos o reenviar configuración:
+        <code>reglas.agregar(*nuevas)</code>, <code>ConjuntoReglas.desde_json(..., **opciones)</code>. No los uses para
+        evitar diseñar una firma; un <code>explicar</code> keyword-only comunica mucho más.</p>
+    </details>
+    <details class="faq">
+      <summary>¿Necesito un firewall real o sockets?</summary>
+      <p>No. El proyecto es una simulación: los paquetes son objetos y las reglas son datos. No hay sockets, ni
+        escaneos, ni cambios en el firewall del sistema. Eso mantiene el foco en POO y evita riesgos.</p>
+    </details>
+    <details class="faq">
+      <summary>¿Primera coincidencia o mejor coincidencia?</summary>
+      <p>El proyecto usa primera coincidencia: el orden de las reglas es parte de la política. Si quieres “mejor
+        coincidencia”, define qué significa (prefijo más largo, prioridad, métrica), documenta y prueba; no mezcles
+        los dos modelos sin justificar.</p>
+    </details>
+    <details class="faq">
+      <summary>¿Cómo represento las condiciones?</summary>
+      <p>Como objetos, no como cadenas. <code>CondicionIP</code>, <code>CondicionPuerto</code>,
+        <code>CondicionProtocolo</code> y <code>CondicionCompuesta</code>; la composición con
+        <code>&amp;</code>, <code>|</code> y <code>~</code> devuelve nuevas condiciones y el motor solo llama a
+        <code>coincide(paquete)</code>.</p>
+    </details>
+    <details class="faq">
+      <summary>¿Cómo detecto reglas sombreadas o en conflicto?</summary>
+      <p>Empieza con casos simples: misma condición y acción distinta (conflicto), o una regla cuya condición cubre
+        por completo a otra posterior (sombra). Compara condiciones y documenta las limitaciones. La cobertura
+        completa es un extra, no un requisito del mínimo.</p>
+    </details>
+  </div>
+
+  <h3>5 · Herramientas recomendadas</h3>
+  <div class="grid g2">
+    <div class="card reveal">
+      <h3>Para organizar la semana</h3>
+      <ul>
+        <li><a href="https://github.com" target="_blank" rel="noopener">GitHub</a> o Git local — una rama por rol y merges pequeños.</li>
+        <li>Markdown para el README y la documentación.</li>
+        <li>Un tablero simple de tareas (issues, Trello o una lista compartida).</li>
+        <li>Ejecutar el programa al cerrar cada sesión.</li>
+      </ul>
+    </div>
+    <div class="card reveal">
+      <h3>Para programar y depurar</h3>
+      <ul>
+        <li><a href="https://docs.python.org/3/" target="_blank" rel="noopener">Documentación oficial de Python</a>.</li>
+        <li><a href="https://docs.python.org/3/library/ipaddress.html" target="_blank" rel="noopener">Módulo <code>ipaddress</code></a>.</li>
+        <li><code>breakpoint()</code> y <code>python -m pdb</code> para depurar.</li>
+        <li><a href="https://docs.astral.sh/ruff/" target="_blank" rel="noopener">Ruff</a> o <code>flake8</code> para estilo; <code>pytest</code> y <code>mypy</code> si quieres ir más allá.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     CIERRE
+     ============================================================ -->
+<section class="section" id="cierre">
+  <div class="final reveal">
+    <div class="sec-label" style="margin-bottom:10px">Consideraciones finales</div>
+    <h2>La política es el nuevo tablero.<br>El diseño depende de ti.</h2>
+    <p>Python no te obliga a encapsular: te da <code>@property</code>, dataclasses y dunders, y espera que sepas
+      cuándo usarlos. Un buen motor de políticas no se mide por cuántas reglas tiene, sino por qué tan bien están
+      diseñadas sus condiciones y cómo colaboran para explicar cada decisión.</p>
+    <p>Antes de entregar, pregúntate: ¿puedo agregar un tipo de condición sin tocar el motor? ¿Puedo explicar cada
+      decisión, cada property y cada dunder en una frase? ¿La primera coincidencia y la default están claras? Si las
+      tres respuestas son sí, el diseño está en el lugar correcto.</p>
+    <p>Se evaluará que el código sea propio, comprensible y organizado, y que puedas explicar las decisiones tomadas
+      durante el desarrollo. El objetivo no es solo que la política funcione: es que demuestres que sabes diseñar
+      software.</p>
+    <p class="sign">Good luck. Make the call: allow, deny or drop. ⛨</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  Programación Orientada a Objetos · Python · Motor de políticas · <span>3er semestre</span>
+</footer>
+
+<button class="totop" type="button" aria-label="Volver arriba">↑</button>
+
+<script>
+
+
+(function () {
+  "use strict";
+
+  /* ---------------------------------------------------------
+     Tablero decorativo
+     --------------------------------------------------------- */
+  var board = document.getElementById("board");
+  if (board) {
+    var start = [
+      "\u265C","\u265E","\u265D","\u265B","\u265A","\u265D","\u265E","\u265C",
+      "\u265F","\u265F","\u265F","\u265F","\u265F","\u265F","\u265F","\u265F",
+      "","","","","","","","",
+      "","","","","","","","",
+      "","","","","","","","",
+      "","","","","","","","",
+      "\u2659","\u2659","\u2659","\u2659","\u2659","\u2659","\u2659","\u2659",
+      "\u2656","\u2658","\u2657","\u2655","\u2654","\u2657","\u2658","\u2656"
+    ];
+    var white = "\u2654\u2655\u2656\u2657\u2658\u2659";
+    var frag = document.createDocumentFragment();
+    var highlight = { "6-4": 1, "4-4": 1 }; // e2 y e4
+
+    for (var i = 0; i < 64; i++) {
+      var r = Math.floor(i / 8), c = i % 8;
+      var cell = document.createElement("div");
+      cell.className = "sq " + ((r + c) % 2 === 0 ? "l" : "d");
+      if (highlight[r + "-" + c]) cell.className += " hl";
+
+      if (start[i]) {
+        var pc = document.createElement("span");
+        pc.className = "pc " + (white.indexOf(start[i]) !== -1 ? "w" : "b");
+        pc.textContent = start[i];
+        pc.style.setProperty("--d", (0.02 * (r + c)).toFixed(2) + "s");
+        cell.appendChild(pc);
+      }
+      frag.appendChild(cell);
+    }
+    board.appendChild(frag);
+  }
+
+  /* ---------------------------------------------------------
+     Barra de progreso de lectura
+     --------------------------------------------------------- */
+  var bar = document.querySelector("#progress i");
+  var totop = document.querySelector(".totop");
+  var ticking = false;
+
+  function onScroll() {
+    var doc = document.documentElement;
+    var max = doc.scrollHeight - doc.clientHeight;
+    var y = window.scrollY || doc.scrollTop;
+    if (bar) bar.style.transform = "scaleX(" + (max > 0 ? Math.min(y / max, 1) : 0) + ")";
+    if (totop) totop.classList.toggle("on", y > 700);
+    ticking = false;
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) { ticking = true; window.requestAnimationFrame(onScroll); }
+  }, { passive: true });
+  onScroll();
+
+  if (totop) {
+    totop.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
+  /* ---------------------------------------------------------
+     Navegación activa
+     --------------------------------------------------------- */
+  var links = Array.prototype.slice.call(document.querySelectorAll(".nav-links a"));
+  var sections = links.map(function (a) {
+    return document.querySelector(a.getAttribute("href"));
+  }).filter(Boolean);
+  var lastActiveId = null;
+
+  function revealLink(a) {
+    var box = a.parentElement;
+    if (!box || box.scrollWidth <= box.clientWidth + 4) return;
+    var ar = a.getBoundingClientRect();
+    var br = box.getBoundingClientRect();
+    var left = ar.left - br.left + box.scrollLeft;
+    var target = left - (box.clientWidth - a.offsetWidth) / 2;
+    target = Math.max(0, Math.min(target, box.scrollWidth - box.clientWidth));
+    if (Math.abs(box.scrollLeft - target) > 6) {
+      try { box.scrollTo({ left: target, behavior: "smooth" }); }
+      catch (e) { box.scrollLeft = target; }
+    }
+  }
+
+  function markActive() {
+    var pos = window.scrollY + 140;
+    var current = sections[0] || null;
+    for (var i = 0; i < sections.length; i++) {
+      if (sections[i].offsetTop <= pos) current = sections[i];
+    }
+    links.forEach(function (a) {
+      var on = current && a.getAttribute("href") === "#" + current.id;
+      a.classList.toggle("active", !!on);
+      if (on) {
+        a.setAttribute("aria-current", "location");
+        if (lastActiveId !== current.id) revealLink(a);
+      } else {
+        a.removeAttribute("aria-current");
+      }
+    });
+    if (current) lastActiveId = current.id;
+  }
+  window.addEventListener("scroll", function () {
+    window.requestAnimationFrame(markActive);
+  }, { passive: true });
+  markActive();
+
+  /* ---------------------------------------------------------
+     Aparición suave
+     --------------------------------------------------------- */
+  var reveals = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.classList.add("in");
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -40px 0px" });
+    reveals.forEach(function (el) { io.observe(el); });
+  } else {
+    reveals.forEach(function (el) { el.classList.add("in"); });
+  }
+
+  /* ---------------------------------------------------------
+     Copiar código
+     --------------------------------------------------------- */
+  function copyText(text, btn) {
+    function ok() {
+      btn.textContent = "Copiado";
+      btn.classList.add("done");
+      setTimeout(function () {
+        btn.textContent = "Copiar";
+        btn.classList.remove("done");
+      }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(ok).catch(function () { fallback(text, ok); });
+    } else {
+      fallback(text, ok);
+    }
+  }
+  function fallback(text, done) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); } catch (e) { /* sin permisos */ }
+    document.body.removeChild(ta);
+  }
+
+  document.querySelectorAll(".copy").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var block = btn.closest(".code");
+      var pre = block && block.querySelector("pre");
+      if (pre) copyText(pre.innerText, btn);
+    });
+  });
+
+  /* ---------------------------------------------------------
+     Checklist de entregables (con memoria local)
+     --------------------------------------------------------- */
+  var list = document.querySelector('[data-checklist="entrega"]');
+  if (list) {
+    var boxes = Array.prototype.slice.call(list.querySelectorAll("input[type=checkbox]"));
+    var count = document.querySelector(".js-count");
+    var fill = document.querySelector(".check-progress .pbar i");
+    var reset = document.querySelector(".reset");
+    var KEY = "firewall-python-v1";
+
+    function load() {
+      try {
+        var saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+        boxes.forEach(function (b) { b.checked = !!saved[b.dataset.key]; });
+      } catch (e) { /* modo privado o file:// restringido */ }
+    }
+    function save() {
+      try {
+        var data = {};
+        boxes.forEach(function (b) { data[b.dataset.key] = b.checked; });
+        localStorage.setItem(KEY, JSON.stringify(data));
+      } catch (e) { /* sin persistencia */ }
+    }
+    function update() {
+      var done = boxes.filter(function (b) { return b.checked; }).length;
+      if (count) count.textContent = done + " / " + boxes.length;
+      if (fill) fill.style.width = (boxes.length ? (done / boxes.length) * 100 : 0) + "%";
+    }
+
+    load();
+    update();
+    boxes.forEach(function (b) {
+      b.addEventListener("change", function () { save(); update(); });
+    });
+    if (reset) {
+      reset.addEventListener("click", function () {
+        boxes.forEach(function (b) { b.checked = false; });
+        save(); update();
+      });
+    }
+  }
+})();
+
+
+</script>
+</body>
+</html>
