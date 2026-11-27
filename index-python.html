@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Proyecto integrador de Programación Orientada a Objetos en Python: diseño y desarrollo de un sistema de ajedrez. Clases, herencia, polimorfismo, dunders, properties, classmethods, staticmethods, dataclasses y argumentos.">
+<title>CHECKMATE · Proyecto de POO en Python</title>
+<style>
+
+/* ============================================================
+   TOKENS
+   ============================================================ */
+:root{
+  --bg:#0a1210;
+  --bg-soft:#0d1815;
+  --surface:#12201c;
+  --surface-2:#172a24;
+  --line:rgba(168,208,141,.14);
+  --line-strong:rgba(168,208,141,.30);
+  --text:#e9e7dc;
+  --body:#c0ccc4;
+  --muted:#a2b3aa;
+  --dim:#7c8f86;
+  --green:#a8d08d;
+  --green-2:#7ac142;
+  --gold:#d9b26a;
+  --danger:#e08a7a;
+  --sans:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Georgia,serif;
+  --mono:"Cascadia Code","JetBrains Mono",Consolas,"Courier New",monospace;
+  --maxw:1140px;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:
+    radial-gradient(1100px 560px at 82% -8%,rgba(122,193,66,.10),transparent 62%),
+    radial-gradient(900px 520px at -5% 18%,rgba(168,208,141,.055),transparent 60%),
+    var(--bg);
+  color:var(--text);font-family:var(--sans);line-height:1.65;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+::selection{background:rgba(168,208,141,.28);color:#fff}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:4px}
+img,svg{max-width:100%}
+.skip{position:absolute;left:-9999px;top:0;background:var(--green);color:#0a1210;padding:10px 16px;z-index:99;font-size:13px}
+.skip:focus{left:12px;top:12px}
+
+/* ============================================================
+   TOP BAR
+   ============================================================ */
+#progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:60;background:transparent;pointer-events:none}
+#progress i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:0 50%;
+  background:linear-gradient(90deg,var(--green),var(--gold));transition:transform .12s linear}
+.nav{position:fixed;top:3px;left:0;right:0;z-index:55;background:rgba(9,17,15,.84);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav-inner{max-width:var(--maxw);margin:0 auto;padding:0 24px;height:58px;display:flex;align-items:center;gap:20px}
+.brand{font-family:var(--serif);font-size:17px;letter-spacing:.4px;white-space:nowrap;color:var(--text);display:flex;align-items:center;gap:8px}
+.brand span.pawn{color:var(--gold);font-size:19px;line-height:1}
+.brand b{color:var(--green);font-weight:400}
+.nav-links{display:flex;gap:2px;margin-left:auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{font-size:11.5px;letter-spacing:.35px;color:var(--muted);padding:6px 9px;border-radius:99px;white-space:nowrap;transition:color .2s,background .2s}
+.nav-links a:hover{color:var(--text);background:rgba(168,208,141,.09);text-decoration:none}
+.nav-links a.active{color:#0b1512;background:var(--green);font-weight:600}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero{position:relative;overflow:hidden;padding:calc(58px + clamp(46px,8vw,86px)) 0 clamp(38px,6vw,60px);
+  border-bottom:1px solid var(--line)}
+.hero::before{content:"";position:absolute;inset:0;
+  background-image:linear-gradient(rgba(168,208,141,.055) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(168,208,141,.055) 1px,transparent 1px);
+  background-size:72px 72px;mask-image:radial-gradient(circle at 70% 30%,#000 0%,transparent 78%);
+  -webkit-mask-image:radial-gradient(circle at 70% 30%,#000 0%,transparent 78%);pointer-events:none}
+.hero-inner{position:relative;max-width:var(--maxw);margin:0 auto;padding:0 24px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(270px,.78fr);
+  gap:clamp(28px,5vw,64px);align-items:center}
+.eyebrow{color:var(--green);font-size:10.5px;letter-spacing:2.6px;text-transform:uppercase;font-weight:600}
+.eyebrow::before{content:"";display:inline-block;width:26px;height:1px;background:var(--green);vertical-align:middle;margin-right:10px;opacity:.7}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(48px,8.4vw,94px);line-height:.94;
+  letter-spacing:-.02em;margin:18px 0 18px;color:#f5f1e3}
+h1 em{font-style:normal;color:var(--green)}
+.hero .lede{max-width:580px;font-size:16.5px;color:#cbd6ce;margin:0 0 24px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border:1px solid var(--line-strong);border-radius:99px;padding:5px 12px;font-size:10.5px;
+  letter-spacing:1.1px;text-transform:uppercase;color:#dfeadb;background:rgba(168,208,141,.04)}
+.pill.gold{border-color:rgba(217,178,106,.45);color:var(--gold);background:rgba(217,178,106,.05)}
+
+.board-wrap{position:relative;isolation:isolate}
+.board-wrap::before{content:"";position:absolute;inset:-14%;z-index:-1;filter:blur(30px);
+  background:radial-gradient(circle at 50% 50%,rgba(122,193,66,.20),transparent 66%)}
+.board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;aspect-ratio:1/1;
+  border-radius:10px;overflow:hidden;border:1px solid rgba(168,208,141,.22);
+  box-shadow:0 44px 90px -42px #000,0 0 0 9px rgba(8,16,13,.45),0 0 0 10px rgba(168,208,141,.10)}
+.sq{display:flex;align-items:center;justify-content:center;line-height:1;font-size:clamp(15px,2.1vw,23px)}
+.sq.l{background:#2b4a3d}
+.sq.d{background:#16281f}
+.sq.hl{box-shadow:inset 0 0 0 999px rgba(217,178,106,.11),inset 0 0 0 2px rgba(217,178,106,.55)}
+.pc{filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.pc.w{color:#f4f0df}
+.pc.b{color:#cfa869}
+.board .pc{animation:pop .5s ease both;animation-delay:var(--d,0s)}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+.board-cap{margin:14px 0 0;text-align:center;font-family:var(--mono);font-size:10.5px;letter-spacing:.6px;color:var(--dim)}
+.board-cap b{color:var(--gold);font-weight:400}
+
+.facts{display:grid;grid-template-columns:repeat(4,1fr);margin:clamp(38px,6vw,58px) 0 0;
+  border-top:1px solid var(--line);padding-top:20px}
+.fact{padding:0 20px;border-left:1px solid var(--line)}
+.fact:first-child{border-left:0;padding-left:0}
+.fact b{display:block;font-family:var(--serif);font-size:clamp(24px,3vw,32px);font-weight:400;color:var(--green);line-height:1.1}
+.fact span{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim)}
+
+/* ============================================================
+   STRIP
+   ============================================================ */
+.strip{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+.strip-inner{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transform:translateY(-1px)}
+.strip-inner > div{background:rgba(13,24,21,.94);padding:20px 22px}
+.strip-inner h4{margin:0 0 5px;font-size:10px;letter-spacing:2.2px;text-transform:uppercase;color:var(--green)}
+.strip-inner p{margin:0;font-size:13px;color:var(--muted)}
+
+/* ============================================================
+   LAYOUT / TYPOGRAPHY
+   ============================================================ */
+.section{max-width:var(--maxw);margin:0 auto;padding:clamp(48px,7vw,86px) 24px 0;scroll-margin-top:82px}
+.sec-head{display:flex;gap:16px;align-items:flex-start;margin-bottom:24px}
+.sec-num{font-family:var(--serif);font-size:clamp(38px,5.5vw,62px);line-height:.82;letter-spacing:-2px;
+  color:rgba(168,208,141,.17);min-width:1.6ch;user-select:none}
+.sec-label{font-size:10px;letter-spacing:2.6px;text-transform:uppercase;color:var(--green);font-weight:600;margin-bottom:7px}
+h2{font-family:var(--serif);font-weight:400;font-size:clamp(27px,4vw,40px);line-height:1.13;
+  letter-spacing:-.01em;margin:0;color:#f1eee1;text-wrap:balance}
+h3{font-size:15.5px;line-height:1.35;margin:0 0 7px;color:#e7ebe0;text-wrap:balance}
+h4{font-size:13px;margin:0 0 6px;color:#dfe7d8}
+p{margin:0 0 14px;color:var(--body);font-size:14.5px}
+p:last-child{margin-bottom:0}
+.lead{font-size:16.5px;color:#d0dacf;max-width:840px;margin-bottom:18px}
+.small{font-size:12.5px;color:var(--dim)}
+strong,b{color:#f0ede2;font-weight:600}
+.hl{color:var(--green)}
+.sec p + h3,.sec ul + h3,.sec .grid + h3{margin-top:26px}
+
+/* ============================================================
+   CARDS / GRIDS
+   ============================================================ */
+.grid{display:grid;gap:13px;margin:22px 0}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{position:relative;background:linear-gradient(180deg,var(--surface),var(--bg-soft));
+  border:1px solid var(--line);border-radius:var(--radius);padding:20px 20px 18px;
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.card:hover{transform:translateY(-2px);border-color:var(--line-strong);box-shadow:0 18px 40px -28px #000}
+.card .k{font-family:var(--serif);font-size:13px;color:var(--green);letter-spacing:1px;display:block;margin-bottom:5px}
+.card p{font-size:13.5px;margin:0}
+.card .out{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:11.5px;color:var(--dim)}
+.card .out b{color:var(--green);font-weight:600}
+.card ul{margin:10px 0 0;padding:0;list-style:none}
+.card li{position:relative;padding-left:17px;margin:6px 0;font-size:13.3px;color:var(--muted)}
+.card li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;background:var(--green);
+  opacity:.55;transform:rotate(45deg);border-radius:1px}
+.card li b{color:#e6ecdf}
+.card ul.plain li::before{display:none}
+.card ul.plain li{padding-left:0}
+
+/* ============================================================
+   CALLOUTS
+   ============================================================ */
+.callout{border:1px solid var(--line);border-left:3px solid var(--green);border-radius:0 12px 12px 0;
+  background:rgba(168,208,141,.05);padding:17px 20px;margin:22px 0}
+.callout .ct{display:block;font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  font-weight:600;color:var(--green);margin-bottom:6px}
+.callout p,.callout ul{font-size:13.5px}
+.callout p:last-child,.callout ul:last-child,.callout .grid:last-child{margin-bottom:0}
+.callout.warn{border-left-color:var(--gold);background:rgba(217,178,106,.06)}
+.callout.warn .ct{color:var(--gold)}
+.callout.stop{border-left-color:var(--danger);background:rgba(224,138,122,.06)}
+.callout.stop .ct{color:var(--danger)}
+.callout ul{margin:8px 0 0;padding-left:18px;color:var(--muted)}
+.callout li{margin:4px 0}
+
+/* ============================================================
+   TABLES
+   ============================================================ */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:20px 0;background:var(--bg-soft)}
+.scroll-hint{display:none;margin:18px 0 -8px;font-family:var(--mono);font-size:10px;letter-spacing:.8px;
+  text-transform:uppercase;color:var(--gold)}
+table{border-collapse:collapse;width:100%;min-width:600px;font-size:13.3px}
+th{text-align:left;font-size:10px;letter-spacing:1.7px;text-transform:uppercase;color:var(--green);
+  font-weight:600;padding:13px 16px;border-bottom:1px solid var(--line-strong);
+  background:rgba(168,208,141,.045);white-space:nowrap}
+td{padding:12px 16px;border-bottom:1px solid var(--line);color:var(--muted);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:rgba(168,208,141,.025)}
+td b{color:#eef1e7;font-weight:600}
+td small{display:block;font-size:11.5px;color:var(--dim);margin-top:3px}
+.num-cell{font-family:var(--mono);color:var(--dim);font-size:11.5px;white-space:nowrap}
+p code,li code,td code,th code,summary code,h3 code,.callout code{
+  font-family:var(--mono);font-size:.92em;color:#d3e8c4;background:rgba(168,208,141,.09);
+  padding:1px 5px;border-radius:4px;border:1px solid rgba(168,208,141,.08)
+}
+
+/* ============================================================
+   FLOW
+   ============================================================ */
+.flow{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0}
+.flow .fs{flex:1 1 118px;background:var(--surface);border:1px solid var(--line);border-radius:10px;
+  padding:11px 12px;font-size:12.3px;color:var(--muted);position:relative}
+.flow .fs b{display:block;font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--green);margin-bottom:3px}
+.flow .fs:not(:last-child)::after{content:"›";position:absolute;right:-11px;top:50%;transform:translateY(-50%);
+  color:var(--green);font-size:19px;line-height:1;opacity:.75}
+
+/* ============================================================
+   CODE
+   ============================================================ */
+.code{background:#08110e;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:14px 0}
+.code-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 12px;
+  background:rgba(168,208,141,.05);border-bottom:1px solid var(--line);
+  font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.5px}
+.copy{font-family:var(--sans);background:transparent;border:1px solid var(--line);color:var(--muted);
+  padding:3px 9px;border-radius:6px;cursor:pointer;font-size:10.5px;transition:.2s;white-space:nowrap}
+.copy:hover{border-color:var(--green);color:var(--green)}
+.copy.done{border-color:var(--green);color:var(--green)}
+pre{margin:0;padding:15px 16px;overflow-x:auto;font-family:var(--mono);font-size:12.2px;line-height:1.72;
+  color:#c6ddb7;tab-size:4}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+pre.board-txt{color:#dce8d2;line-height:1.55;font-size:12px}
+
+/* ============================================================
+   LISTS / CHECKLIST
+   ============================================================ */
+ul.ticks{list-style:none;padding:0;margin:14px 0}
+ul.ticks li{position:relative;padding-left:23px;margin:7px 0;font-size:13.5px;color:var(--muted)}
+ul.ticks li::before{content:"✓";position:absolute;left:0;top:0;color:var(--green);font-size:12px}
+ul.ticks.diamond li::before{content:"◆";font-size:9px;top:2px}
+
+.checklist{list-style:none;padding:0;margin:16px 0}
+.checklist li{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:8px 0;
+  transition:border-color .2s}
+.checklist li:has(input:checked){border-color:rgba(168,208,141,.35)}
+.checklist label{display:flex;gap:12px;padding:13px 16px;cursor:pointer;font-size:13.5px;color:var(--muted);align-items:flex-start}
+.checklist input{-webkit-appearance:none;appearance:none;width:20px;height:20px;flex:0 0 auto;margin:1px 0 0;
+  border:1.5px solid rgba(168,208,141,.42);border-radius:5px;background:rgba(168,208,141,.05);cursor:pointer;position:relative;
+  transition:border-color .2s,background .2s}
+.checklist input:hover{border-color:var(--green)}
+.checklist input:checked{background:var(--green);border-color:var(--green)}
+.checklist input:checked::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;
+  color:#0b1512;font-size:12px;font-weight:700}
+.checklist input:checked ~ span{color:#dfe7d8}
+.check-progress{display:flex;align-items:center;gap:14px;margin:14px 0 0;font-size:11.5px;color:var(--dim)}
+.check-progress + h3{margin-top:34px}
+.pbar{flex:1;height:5px;background:rgba(255,255,255,.06);border-radius:99px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--gold));transition:width .35s ease}
+.reset{background:none;border:1px solid var(--line);color:var(--dim);font:inherit;font-size:10.5px;
+  padding:4px 10px;border-radius:6px;cursor:pointer}
+.reset:hover{color:var(--muted);border-color:var(--line-strong)}
+
+/* ============================================================
+   STEPS
+   ============================================================ */
+.steps{margin:26px 0;border-left:1px solid var(--line-strong);padding-left:26px}
+.step{position:relative;padding-bottom:26px}
+.step:last-child{padding-bottom:0}
+.step::before{content:"";position:absolute;left:-32px;top:5px;width:11px;height:11px;border-radius:50%;
+  background:var(--bg);border:1px solid var(--green);box-shadow:0 0 0 4px var(--bg)}
+.step .wk{font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:var(--gold)}
+.step h3{margin:3px 0 4px;font-size:15px}
+.step p{margin:0;font-size:13.5px}
+.step .out{font-size:12px;color:var(--green);margin-top:6px}
+.step .out b{color:var(--dim);font-weight:400;letter-spacing:.8px;font-size:10px;text-transform:uppercase}
+
+/* ============================================================
+   RUBRIC
+   ============================================================ */
+.rubric{border:1px solid var(--line);border-radius:var(--radius);padding:8px 22px;
+  background:linear-gradient(180deg,var(--surface),var(--bg-soft));margin:22px 0}
+.rrow{padding:13px 0;border-bottom:1px solid var(--line)}
+.rrow:last-child{border-bottom:0}
+.rtop{display:flex;justify-content:space-between;gap:14px;font-size:13.5px;color:#e9ece1;align-items:baseline}
+.rtop strong{font-family:var(--mono);color:var(--green);font-size:12.5px;font-weight:400}
+.rbar{height:4px;background:rgba(255,255,255,.06);border-radius:99px;margin-top:8px;overflow:hidden}
+.rbar i{display:block;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,rgba(168,208,141,.95),rgba(168,208,141,.30))}
+.rnote{font-size:11.5px;color:var(--dim);margin:6px 0 0}
+.rtotal .rtop{font-size:14.5px}
+.rtotal .rtop strong{color:var(--gold);font-size:14px}
+.rtotal .rbar i{background:linear-gradient(90deg,var(--green),var(--gold))}
+
+/* ============================================================
+   ERRORS / FAQ / MISC
+   ============================================================ */
+.card.err .sym{font-size:12.8px;color:#e3b3a8;margin-bottom:8px}
+.card.err .fix{font-size:12.8px;color:var(--muted);padding-top:10px;border-top:1px dashed var(--line)}
+.card.err .fix b{color:var(--green);font-weight:600;font-size:10.5px;letter-spacing:1.3px;text-transform:uppercase;display:block;margin-bottom:3px}
+details.faq{border-bottom:1px solid var(--line);padding:4px 0}
+details.faq summary{cursor:pointer;list-style:none;padding:13px 28px 13px 0;font-size:14px;color:#e7ebe0;font-weight:600;position:relative}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary::after{content:"+";color:var(--green);font-weight:400;position:absolute;right:2px;top:12px;line-height:1}
+details.faq[open] summary::after{content:"–"}
+details.faq p{font-size:13.4px;margin:0 0 16px;padding-right:20px}
+.final{background:linear-gradient(150deg,#183b2e,#122520 60%);border:1px solid var(--line-strong);
+  border-radius:16px;padding:clamp(24px,4vw,38px);margin-top:26px;position:relative;overflow:hidden}
+.final::after{content:"♞";position:absolute;right:12px;bottom:-42px;font-size:170px;color:rgba(244,240,223,.05);line-height:1;pointer-events:none}
+.final h2{font-size:clamp(24px,3.4vw,32px);max-width:640px;margin-bottom:18px}
+.final p{max-width:680px;color:#c9d6ca}
+.final .sign{font-family:var(--serif);color:#e4f0d6;font-size:19px;margin:24px 0 0}
+.footer{border-top:1px solid var(--line);margin-top:64px;padding:32px 24px 46px;text-align:center;
+  color:var(--dim);font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase}
+.footer span{color:var(--green)}
+.totop{position:fixed;right:18px;bottom:18px;width:42px;height:42px;border-radius:50%;z-index:45;
+  background:var(--surface-2);border:1px solid var(--line-strong);color:var(--green);cursor:pointer;
+  display:grid;place-items:center;font-size:16px;opacity:0;pointer-events:none;transition:.25s;
+  box-shadow:0 12px 30px -12px #000}
+.totop.on{opacity:1;pointer-events:auto}
+.totop:hover{border-color:var(--green);transform:translateY(-2px)}
+
+/* ============================================================
+   REVEAL
+   ============================================================ */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none}
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width:980px){
+  .hero-grid{grid-template-columns:1fr;gap:34px}
+  .board-wrap{max-width:360px;margin:0 auto;width:100%}
+  h1{font-size:clamp(48px,12vw,80px)}
+  .nav-links a{padding:6px 8px}
+}
+@media (max-width:820px){
+  .g3,.g4,.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .strip-inner{grid-template-columns:1fr}
+  .brand .bt{display:none}
+  .nav-links{box-shadow:inset -22px 0 14px -14px rgba(9,17,15,.96)}
+}
+@media (max-width:640px){
+  .nav-inner{padding:0 16px;gap:10px}
+  .scroll-hint{display:block}
+  .section{padding-left:18px;padding-right:18px}
+  .strip{padding:0 18px}
+  .hero-inner{padding:0 18px}
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .facts{grid-template-columns:repeat(2,1fr);row-gap:18px}
+  .fact:nth-child(3){border-left:0;padding-left:0}
+  .flow .fs:not(:last-child)::after{display:none}
+  .sec-num{font-size:34px;min-width:1.4ch}
+}
+
+/* ============================================================
+   PRINT
+   ============================================================ */
+@media print{
+  :root{--bg:#fff;--bg-soft:#fff;--surface:#fff;--text:#111;--body:#222;--muted:#333;--dim:#555;--line:#ccc;--line-strong:#999;--green:#1f6b3a;--gold:#8a6320}
+  body{background:#fff;color:#111}
+  .nav,#progress,.totop,.board-wrap,.copy,.reset,.check-progress{display:none!important}
+  .hero{padding-top:20px;border-bottom:2px solid #1f6b3a}
+  .hero::before{display:none}
+  .section{padding-top:26px}
+  .card,.callout,.code,.table-wrap,.rubric,details{break-inside:avoid}
+  details{display:block}
+  details > *{display:block!important}
+  .reveal{opacity:1;transform:none}
+  a{color:#111;text-decoration:underline}
+  .final{background:#fff;border:1px solid #999}
+}
+
+</style>
+</head>
+<body>
+
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<div id="progress" aria-hidden="true"><i></i></div>
+
+<nav class="nav" aria-label="Navegación del documento">
+  <div class="nav-inner">
+    <a class="brand" href="#top"><span class="pawn" aria-hidden="true">♞</span><span>CHECK<b>MATE</b><span class="bt">.</span></span></a>
+    <div class="nav-links">
+      <a href="#desafio">Desafío</a>
+      <a href="#producto">Producto</a>
+      <a href="#arquitectura">Arquitectura</a>
+      <a href="#requisitos">Requisitos</a>
+      <a href="#alcance">Alcance</a>
+      <a href="#proceso">Proceso</a>
+      <a href="#entregables">Entrega</a>
+      <a href="#evaluacion">Rúbrica</a>
+      <a href="#recursos">Recursos</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="hero-inner">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">Ingeniería en Programación de Videojuegos · 3er semestre · Python</div>
+        <h1>CHECK<br>MATE<em>.</em></h1>
+        <p class="lede">El ajedrez sigue siendo el laboratorio perfecto: reglas cerradas, seis piezas que comparten
+          identidad pero se comportan distinto y un estado que cambia en cada turno. Ahora el modelo se construye con
+          clases, herencia, properties, dunders y dataclasses de Python.</p>
+        <div class="pills">
+          <span class="pill">Python 3.11+</span>
+          <span class="pill">POO</span>
+          <span class="pill">Proyecto integrador</span>
+          <span class="pill gold">Equipo · 1 semana</span>
+        </div>
+      </div>
+      <div class="board-wrap">
+        <div class="board" id="board" role="img" aria-label="Tablero de ajedrez en posición inicial, con la jugada e4 resaltada"></div>
+        <p class="board-cap">Posición inicial · <b>1. e4</b> · 6 tipos de pieza</p>
+      </div>
+    </div>
+
+    <div class="facts">
+      <div class="fact"><b>8 × 8</b><span>Casillas</span></div>
+      <div class="fact"><b>6</b><span>Tipos de pieza</span></div>
+      <div class="fact"><b>32</b><span>Piezas iniciales</span></div>
+      <div class="fact"><b>0</b><span>Dependencias externas</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="strip">
+  <div class="strip-inner">
+    <div>
+      <h4>Construyes</h4>
+      <p>Un ajedrez jugable en consola: tablero, piezas, turnos, capturas, jaque y mate.</p>
+    </div>
+    <div>
+      <h4>Demuestras</h4>
+      <p>Clases, herencia, polimorfismo, dunders, properties, classmethods/staticmethods, dataclasses y argumentos.</p>
+    </div>
+    <div>
+      <h4>Se evalúa</h4>
+      <p>45% diseño · 25% mecanismos · 20% reglas · 10% documentación y demo.</p>
+    </div>
+  </div>
+</div>
+
+<main id="contenido">
+
+<!-- ============================================================
+     01 · DESAFÍO
+     ============================================================ -->
+<section class="section" id="desafio">
+  <div class="sec-head reveal">
+    <span class="sec-num" aria-hidden="true">01</span>
+    <div>
+      <div class="sec-label">El desafío</div>
+      <h2>Las reglas son fáciles.<br>El diseño no.</h2>
+    </div>
+  </div>
+
+  <p class="lead reveal">Las reglas del ajedrez caben en una página. El problema no es el ajedrez: es
+    <b>cómo lo modelas en Python</b>. Un lenguaje que no te obliga a declarar tipos ni a proteger atributos te da
+    libertad y confianza en tus convenciones. Esa libertad es justamente la dificultad: si no diseñas, el programa
+    funciona a medias y se vuelve imposible de explicar.</p>
+
+  <p class="reveal">El objetivo es un sistema de ajedrez funcional aplicando programación orientada a objetos en
+    Python. Deben existir clases con responsabilidades claras, objetos que colaboren entre sí y un modelo donde cada
+    pieza conozca su propio comportamiento. Cada decisión —dónde vive una regla, cuándo usar una property, qué
+    conviene convertir en <code>@dataclass</code>— forma parte de la evaluación.</p>
+
+  <div class="grid g3">
+    <div class="card reveal">
+      <span class="k">Modelo</span>
+      <h3>Clases con una razón de ser</h3>
+      <p>Cada clase debe poder describirse en una frase. Si necesitas “y” para nombrar su responsabilidad,
+        probablemente sean dos clases.</p>
+    </div>
+    <div class="card reveal">
+      <span class="k">Comportamiento</span>
+      <h3>Cada pieza sabe moverse</h3>
+      <p>El peón conoce sus reglas, la torre las suyas. El tablero no pregunta de qué tipo es una pieza para decidir
+        cómo se mueve.</p>
+    </div>
+    <div class="card reveal">
+      <span class="k">Integridad</span>
+      <h3>El sistema impide lo ilegal</h3>
+      <p>No se puede mover fuera de turno, capturar una pieza propia, atravesar un obstáculo ni dejar al rey en
+        jaque. Si una property puede validarlo, mejor.</p>
+    </div>
+  </div>
+
+  <h3>¿Por qué ajedrez y no otro juego?</h3>
+  <ul class="ticks reveal">
+    <li><b>Estado rico pero acotado:</b> 64 casillas, 32 piezas y un turno. Suficiente para diseñar, demasiado poco
+      para perderse.</li>
+    <li><b>Herencia natural:</b> hay una base común (<code>Pieza</code>) y seis comportamientos distintos que se
+      derivan de ella sin forzar la jerarquía.</li>
+    <li><b>Reglas verificables:</b> cada movimiento se puede probar con un caso concreto. Si algo falla, sabes
+      exactamente dónde mirar.</li>
+    <li><b>Sin distracciones:</b> no necesitas gráficos, física ni audio. Todo el esfuerzo va al diseño orientado a
+      objetos.</li>
+  </ul>
+
+  <div class="callout stop reveal">
+    <span class="ct">La trampa clásica en Python</span>
+    <p>Si tu tablero necesita <code>isinstance(pieza, Peon)</code> o <code>type(pieza) is Torre</code> para saber
+      cómo se mueve, el polimorfismo está de adorno. Cada pieza debe implementar su propio método; el tablero solo
+      pregunta <em>“¿es válido?”</em>. Es el mismo error de siempre, disfrazado de Python.</p>
+  </div>
+
+  <div class="callout warn reveal">
+    <span class="ct">Fuera de alcance (por ahora)</span>
+    <p>No se pide interfaz gráfica, inteligencia artificial, multijugador en red ni un motor de ajedrez profesional.
+      El alcance obligatorio es <b>consola</b>. Una capa visual con <code>rich</code> o <code>pygame</code> puede sumar
+      como extra <em>solo</em> si el núcleo está completo y el modelo sigue separado de la presentación.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     02 · PRODUCTO
+     ============================================================ -->
+<section class="section" id="producto">
+  <div class="sec-head reveal">
+    <span class="sec-num" aria-hidden="true">02</span>
+    <div>
+      <div class="sec-label">El producto</div>
+      <h2>Un ajedrez jugable,<br>de principio a fin.</h2>
+    </div>
+  </div>
+
+  <p class="lead reveal">El sistema debe permitir jugar una partida completa entre dos personas desde la consola,
+    sin estados ilegales y sin cerrarse cuando alguien escribe algo mal.</p>
+
+  <div class="grid g2">
+    <div class="card reveal">
+      <span class="k">Componente 01</span>
+      <h3>El tablero</h3>
+      <ul>
+        <li>Representar un tablero de <b>8 × 8</b> casillas.</li>
+        <li>Colocar correctamente las <b>32 piezas iniciales</b>.</li>
+        <li>Mostrar el tablero en consola con filas y columnas identificables.</li>
+        <li>Responder si una casilla está ocupada, vacía y por quién.</li>
+      </ul>
+      <div class="out"><b>Criterio:</b> puedes reconstruir cualquier posición a partir de lo que muestra la consola.</div>
+    </div>
+    <div class="card reveal">
+      <span class="k">Componente 02</span>
+      <h3>Las piezas</h3>
+      <ul>
+        <li>Representar las seis piezas del ajedrez.</li>
+        <li>Distinguir piezas blancas y negras.</li>
+        <li>Implementar las reglas de movimiento de cada pieza.</li>
+        <li>Impedir movimientos que atraviesen otras piezas cuando corresponda.</li>
+      </ul>
+      <div class="out"><b>Criterio:</b> cada pieza valida su geometría; el tablero valida el camino.</div>
+    </div>
+    <div class="card reveal">
+      <span class="k">Componente 03</span>
+      <h3>Los jugadores</h3>
+      <ul>
+        <li>Permitir dos jugadores por partida.</li>
+        <li>Alternar los turnos automáticamente.</li>
+        <li>Impedir que un jugador mueva piezas del oponente.</li>
+        <li>Registrar las piezas capturadas de cada lado.</li>
+      </ul>
+      <div class="out"><b>Criterio:</b> es imposible jugar dos veces seguidas o mover una pieza ajena.</div>
+    </div>
+    <div class="card reveal">
+      <span class="k">Componente 04</span>
+      <h3>Las reglas</h3>
+      <ul>
+        <li>Validar el movimiento <b>antes</b> de ejecutarlo.</li>
+        <li>Implementar capturas y actualizar el estado.</li>
+        <li>Detectar situaciones de jaque.</li>
+        <li>Detectar jaque mate y finalizar la partida.</li>
+      </ul>
+      <div class="out"><b>Criterio:</b> una jugada que deja tu rey en jaque se rechaza y se explica.</div>
+    </div>
+  </div>
+
+  <h3>Ciclo de una jugada</h3>
+  <p class="reveal">Todo el programa gira alrededor de este flujo. Si respetas el orden, el resto de las reglas se
+    vuelve manejable.</p>
+  <div class="flow reveal">
+    <div class="fs"><b>Paso 1</b>Mostrar tablero</div>
+    <div class="fs"><b>Paso 2</b>Leer origen y destino</div>
+    <div class="fs"><b>Paso 3</b>Validar turno y pieza</div>
+    <div class="fs"><b>Paso 4</b>Validar reglas</div>
+    <div class="fs"><b>Paso 5</b>Aplicar jugada</div>
+    <div class="fs"><b>Paso 6</b>¿Jaque o mate?</div>
+    <div class="fs"><b>Paso 7</b>Cambiar turno</div>
+  </div>
+
+  <div class="callout reveal">
+    <span class="ct">Regla de oro</span>
+    <p>El orden es <b>pedir → validar → aplicar</b>. Nunca apliques una jugada y luego compruebes si era legal:
+      terminarás con piezas movidas y un estado imposible de deshacer.</p>
+  </div>
+
+  <h3>Interfaz de consola: define el contrato</h3>
+  <p class="reveal">No hay una interfaz “correcta”, pero sí una obligación: <b>declararla</b> y <b>validarla</b>.
+    La notación algebraica (<code>e2 e4</code>) es más legible y más fácil de explicar en la demo. Muestra siempre el
+    tablero y el turno actual.</p>
+  <ul class="ticks reveal">
+    <li><b>Formato declarado:</b> por ejemplo <code>e2 e4</code>; acepta también <code>e2e4</code> e ignora mayúsculas.</li>
+    <li><b>Estado visible:</b> tablero, turno y piezas capturadas en cada iteración.</li>
+    <li><b>Errores claros:</b> <code>input()</code> devuelve texto; valida vacío, longitud y rango antes de convertir. Una entrada inválida muestra un mensaje y vuelve a pedir la jugada, sin <em>traceback</em>.</li>
+  </ul>
+</section>
+
+<!-- ============================================================
+     03 · ARQUITECTURA
+     ============================================================ -->
+<section class="section" id="arquitectura">
+  <div class="sec-head reveal">
+    <span class="sec-num" aria-hidden="true">03</span>
+    <div>
+      <div class="sec-label">Arquitectura</div>
+      <h2>El modelo primero.<br>El código después.</h2>
+    </div>
+  </div>
+
+  <p class="lead reveal">Antes de escribir la primera clase, define la estructura. La siguiente propuesta es un punto
+    de partida razonable, no una imposición: puedes modificarla si justificas por qué. Lo que no se puede justificar
+    es no haber pensado el diseño.</p>
+
+  <p class="scroll-hint" aria-hidden="true">Desliza para ver toda la tabla →</p>
+  <div class="table-wrap reveal">
+    <table>
+      <thead>
+        <tr><th>Clase</th><th>Responsabilidad</th><th>Colabora con</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><b>Posicion</b> <small>dataclass</small></td><td>Fila y columna válidas (0–7). Convertir a notación, comparar y usar como clave.</td><td>Tablero, Pieza</td></tr>
+        <tr><td><b>Pieza</b> <small>base</small></td><td>Identidad y estado común: color y posición. Declara la interfaz de movimiento.</td><td>Tablero (consulta)</td></tr>
+        <tr><td><b>Peon · Torre · Caballo · Alfil · Reina · Rey</b></td><td>Cada una implementa su propia geometría de movimiento y su símbolo.</td><td>Tablero</td></tr>
+        <tr><td><b>Casilla</b></td><td>Contiene o no una pieza. No conoce las reglas del ajedrez.</td><td>Pieza</td></tr>
+        <tr><td><b>Tablero</b></td><td>Administra las 64 casillas, coloca piezas, consulta ocupación y valida el camino.</td><td>Casilla, Pieza</td></tr>
+        <tr><td><b>Jugador</b></td><td>Nombre, color y piezas capturadas.</td><td>Pieza</td></tr>
+        <tr><td><b>Partida</b></td><td>Bucle principal, turnos, jaque, mate y fin de partida.</td><td>Tablero, Jugador</td></tr>
+        <tr><td><b>Movimiento</b> <small>dataclass</small></td><td>Registro de una jugada: origen, destino, captura, promoción.</td><td>Partida</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="reveal">Declara las clases, dataclasses y firmas antes de implementarlas. En Python no hay headers que
+    compilen, pero un paquete importable con métodos que lanzan <code>NotImplementedError</code> cumple la misma
+    función: el equipo puede avanzar en paralelo y los errores de diseño aparecen pronto.</p>
+
+  <h3>Tres decisiones que debes justificar</h3>
+  <div class="grid g3">
+    <div class="card reveal">
+      <span class="k">Decisión 01</span>
+      <h3>¿Dataclass o clase normal?</h3>
+      <p>Usa <code>@dataclass</code> para objetos de valor como <code>Posicion</code> o <code>Movimiento</code>
+        (<code>frozen=True</code> si son inmutables). Usa una clase normal para <code>Pieza</code>: tiene
+        comportamiento, herencia y reglas que no se generan solas.</p>
+    </div>
+    <div class="card reveal">
+      <span class="k">Decisión 02</span>
+      <h3>¿Atributo de instancia o de clase?</h3>
+      <p><code>capturadas = []</code> a nivel de clase se comparte entre todos los jugadores. Lo mismo pasa con el
+        tablero. Esos datos van en <code>__init__</code>; si son mutables, usa
+        <code>field(default_factory=list)</code>.</p>
+    </div>
+    <div class="card reveal">
+      <span class="k">Decisión 03</span>
+      <h3>¿Dónde vive la validación?</h3>
+      <p>La <b>pieza</b> valida su geometría; el <b>tablero</b>, la ocupación y el camino; la <b>partida</b>, el
+        turno, el jaque y el final. Si una property puede impedir un estado inválido, úsala.</p>
+    </div>
+  </div>
+
+  <div class="callout warn reveal">
+    <span class="ct">Python no tiene <code>private</code></span>
+    <p><code>_atributo</code> es una convención (“no lo toques desde fuera”); <code>__atributo</code> activa
+      <em>name mangling</em>, no una cárcel. El encapsulamiento se logra con una interfaz pequeña y coherente, no con
+      un getter y un setter para cada campo. Si solo necesitas leer, un atributo público está bien; si necesitas
+      validar o calcular, usa <code>@property</code>. Y si implementas <code>__setitem__</code>, valida o delega en
+      <code>colocar()</code>: <code>tablero[posicion] = pieza</code> no debe ser una puerta trasera al estado.</p>
+  </div>
+
+  <div class="callout reveal">
+    <span class="ct">Herencia y contrato</span>
+    <p>Llama a <code>super().__init__(...)</code> en cada pieza. Si vieron <code>abc.ABC</code> y
+      <code>@abstractmethod</code>, úsenlo para dejar claro el contrato; si no, un método base que lanza
+      <code>NotImplementedError</code> cumple el mismo papel. Eviten la herencia múltiple; si la usan, entiendan el
+      MRO y docúmenlo.</p>
+  </div>
+
+  <div class="callout reveal">
+    <span class="ct">Puedes cambiar la propuesta</span>
+    <p>Si tu equipo decide otra arquitectura —por ejemplo, separar un <code>Validador</code> o un
+      <code>ImpresorTablero</code>— es válido. Lo que se evalúa es que la decisión esté pensada y documentada, no
+      que coincida con este esquema.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     04 · REQUISITOS
+     ============================================================ -->
+<section class="section" id="requisitos">
+  <div class="sec-head reveal">
+    <span class="sec-num" aria-hidden="true">04</span>
+    <div>
+      <div class="sec-label">Requisitos técnicos</div>
+      <h2>Cada tema del curso<br>debe tener un trabajo real.</h2>
+    </div>
+  </div>
+
+  <p class="lead reveal">No basta con que un concepto aparezca en algún archivo: debe resolver un problema del
+    ajedrez. Esta tabla traduce cada tema visto en clase a un lugar concreto del proyecto.</p>
+
+  <p class="scroll-hint" aria-hidden="true">Desliza para ver toda la tabla →</p>
+  <div class="table-wrap reveal">
+    <table>
+      <thead>
+        <tr><th>Tema</th><th>Dónde se ve en el ajedrez</th><th>Mínimo</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><b>Clases y objetos</b></td><td><code>Pieza</code>, <code>Tablero</code>, <code>Partida</code>, <code>Jugador</code>…</td><td>8+ clases con responsabilidad clara</td></tr>
+        <tr><td><b>Herencia</b></td><td><code>Pieza</code> como base y las seis clases derivadas; <code>super().__init__</code>.</td><td>Obligatoria</td></tr>
+        <tr><td><b>Polimorfismo</b></td><td>Cada pieza implementa <code>movimientos_validos()</code>; el tablero no pregunta el tipo.</td><td>6 implementaciones reales</td></tr>
+        <tr><td><b>Encapsulamiento</b></td><td>Convención <code>_</code>, interfaz pública mínima, estado solo por métodos.</td><td>Sin estado público sin control</td></tr>
+        <tr><td><b>Getters y setters</b></td><td>Atributo público hasta que haya validación o cálculo; entonces <code>@property</code>.</td><td>Al menos 2 properties</td></tr>
+        <tr><td><b>Property con setter</b></td><td>Validar una posición, una captura o el estado de la partida antes de asignar.</td><td>Al menos 2 con validación</td></tr>
+        <tr><td><b>Dunder methods</b></td><td><code>__str__</code>, <code>__repr__</code>, <code>__eq__</code>, <code>__len__</code>, <code>__iter__</code>, <code>__getitem__</code>, <code>__setitem__</code>, <code>__index__</code>…</td><td>Al menos 3 con propósito</td></tr>
+        <tr><td><b>Sobrecarga de operadores</b></td><td><code>__add__</code> para posición + desplazamiento, <code>__lt__</code>, <code>__contains__</code>, <code>__getitem__</code>/<code>__setitem__</code>.</td><td>Al menos 1 además de <code>__init__</code></td></tr>
+        <tr><td><b><code>@classmethod</code></b></td><td>Fábrica: <code>Pieza.desde_notacion()</code>, <code>Tablero.inicial()</code>.</td><td>Al menos 1</td></tr>
+        <tr><td><b><code>@staticmethod</code></b></td><td>Auxiliar: <code>dentro_del_tablero()</code>, <code>coord_a_indice()</code>.</td><td>Al menos 1</td></tr>
+        <tr><td><b><code>@dataclass</code></b></td><td><code>Posicion</code>, <code>Movimiento</code>; <code>frozen</code>, <code>field</code>, <code>__post_init__</code>.</td><td>Al menos 1 con validación</td></tr>
+        <tr><td><b>Tipos de argumentos</b></td><td>Posicionales, keyword, por defecto, <code>*args</code>, <code>**kwargs</code> y keyword-only.</td><td>1 keyword-only + 1 <code>*args</code>/<code>**kwargs</code> justificado</td></tr>
+        <tr><td><b>Type hints</b></td><td>Anotaciones en métodos públicos y colecciones: <code>list[Pieza]</code>, <code>Posicion | None</code>.</td><td>Recomendado</td></tr>
+        <tr><td><b>Punto de entrada</b></td><td><code>if __name__ == "__main__":</code> y un paquete importable.</td><td>Obligatorio</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout warn reveal">
+    <span class="ct">Cinco precisiones de lenguaje</span>
+    <ul>
+      <li><b>Python no sobrecarga métodos por firma.</b> Si defines dos <code>mover</code>, el segundo reemplaza al
+        primero. Usa argumentos por defecto, <code>*args</code>, <code>**kwargs</code> o
+        <code>functools.singledispatch</code> (opcional). La “sobrecarga de get/set” se hace con
+        <b><code>@property</code></b> y su <code>@x.setter</code>.</li>
+      <li><b>Los dunders son la sobrecarga de operadores.</b> <code>__str__</code> es para el usuario;
+        <code>__repr__</code> para depurar. Si defines <code>__eq__</code> y quieres usar el objeto como clave,
+        define también <code>__hash__</code>. <code>__add__</code> no cubre <code>d + p</code>; para eso está
+        <code>__radd__</code>.</li>
+      <li><b><code>@dataclass</code> no valida.</b> Genera <code>__init__</code>, <code>__repr__</code> y
+        <code>__eq__</code>; la validación va en <code>__post_init__</code> o en properties. Cuidado con los
+        defaults mutables (<code>field(default_factory=...)</code>) y con la herencia de dataclasses: los campos con
+        default van al final.</li>
+      <li><b><code>@classmethod</code> no es <code>@staticmethod</code>.</b> El primero recibe <code>cls</code> y
+        sirve para fábricas; el segundo no recibe nada y es una función auxiliar. No uses <code>@staticmethod</code>
+        si necesitas la clase. Ambos se piden: uno para construir, otro para una regla auxiliar.</li>
+      <li><b>Indexación coherente.</b> <code>__getitem__</code>, <code>__setitem__</code> y <code>__index__</code>
+        deben hablar del mismo índice (0..63). <code>__index__</code> devuelve un <code>int</code> y se usa cuando el
+        objeto actúa como índice; <code>__setitem__</code> debe validar o delegar en <code>colocar()</code>. Si
+        <code>tablero[posicion] = pieza</code> se salta las reglas, el operador sobra.</li>
+    </ul>
+  </div>
+
+  <h3>Mínimos de la consigna</h3>
+  <div class="grid g2">
+    <div class="card reveal">
+      <h3>Exigidos</h3>
+      <ul class="ticks diamond">
+        <li><b>8+ clases</b> con responsabilidad clara.</li>
+        <li><b>Herencia</b>: <code>Pieza</code> + seis derivadas.</li>
+        <li><b>Polimorfismo real</b>, sin cadenas de <code>isinstance</code>.</li>
+        <li>Al menos <b>3 dunders</b> con propósito.</li>
+        <li>Al menos <b>1 dunder de indexación</b> (<code>__getitem__</code>, <code>__setitem__</code> o <code>__index__</code>) con propósito.</li>
+        <li>Al menos <b>2 properties</b> con setter validado.</li>
+        <li>Al menos <b>1 <code>classmethod</code></b> y <b>1 <code>staticmethod</code></b>.</li>
+        <li>Al menos <b>1 dataclass</b> con validación.</li>
+        <li>Al menos <b>1 operador</b> sobrecargado.</li>
+        <li><b>1 keyword-only</b> y <b>1 <code>*args</code>/<code>**kwargs</code></b> justificado.</li>
+        <li><code>if __name__ == "__main__":</code> como punto de entrada.</li>
+      </ul>
+    </div>
+    <div class="card reveal">
+      <h3>También deben aparecer</h3>
+      <ul class="ticks diamond">
+        <li><b>Encapsulamiento</b> con <code>_</code> y properties donde haga falta.</li>
+        <li><b>Getters y setters</b> solo cuando validan o calculan.</li>
+        <li><b>Atributos de instancia</b> separados de los de clase.</li>
+        <li><b><code>super().__init__</code></b> en cada derivada.</li>
+        <li><b><code>__str__</code> y <code>__repr__</code></b> legibles.</li>
+        <li><b>Indexación coherente</b> si usas <code>__getitem__</code>, <code>__setitem__</code> y <code>__index__</code>.</li>
+        <li><b>Type hints</b> en la interfaz pública (recomendado).</li>
+        <li><b>Sin <code>isinstance</code></b> para decidir el movimiento de una pieza.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>¿Getter, setter o atributo público?</h3>
+  <p class="reveal">En Python no se escriben getters y setters “por reflejo”. La decisión depende de si hay que
+    validar, calcular o simplemente leer.</p>
+  <p class="scroll-hint" aria-hidden="true">Desliza para ver toda la tabla →</p>
+  <div class="table-wrap reveal">
+    <table>
+      <thead><tr><th>Necesitas</th><th>Herramienta</th><th>Ejemplo en el ajedrez</th></tr></thead>
+      <tbody>
+        <tr><td>Leer un dato sin validación</td><td>Atributo público</td><td><code>pieza.color</code></td></tr>
+        <tr><td>Calcular o derivar un valor</td><td><code>@property</code> (solo getter)</td><td><code>casilla.esta_ocupada</code></td></tr>
+        <tr><td>Validar antes de asignar</td><td><code>@property</code> + setter</td><td><code>pieza.posicion = nueva</code></td></tr>
+        <tr><td>Ejecutar una acción con efecto</td><td>Método</td><td><code>tablero.mover(origen, destino)</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Dunders que sí cuentan</h3>
+  <p class="reveal">No se trata de llenar la clase de métodos mágicos: cada uno debe hacer que el modelo se lea
+    mejor. Estos son los que tienen sentido en un ajedrez.</p>
+  <p class="scroll-hint" aria-hidden="true">Desliza para ver toda la tabla →</p>
+  <div class="table-wrap reveal">
+    <table>
+      <thead><tr><th>Dunder</th><th>Para qué</th><th>En el ajedrez</th></tr></thead>
+      <tbody>
+        <tr><td><code>__str__</code> / <code>__repr__</code></td><td>Imprimir y depurar</td><td><code>print(tablero)</code>, <code>repr(pieza)</code></td></tr>
+        <tr><td><code>__eq__</code></td><td>Igualdad con sentido</td><td>Comparar dos posiciones</td></tr>
+        <tr><td><code>__hash__</code></td><td>Usar como clave</td><td>Posiciones en un <code>set</code></td></tr>
+        <tr><td><code>__add__</code></td><td>Suma del dominio</td><td>Posición + desplazamiento</td></tr>
+        <tr><td><code>__len__</code></td><td>Tamaño</td><td>Piezas capturadas o movimientos</td></tr>
+        <tr><td><code>__iter__</code></td><td>Recorrer</td><td>Casillas del tablero</td></tr>
+        <tr><td><code>__getitem__</code></td><td>Indexar</td><td><code>tablero[posicion]</code></td></tr>
+        <tr><td><code>__setitem__</code></td><td>Asignar por índice</td><td><code>tablero[posicion] = pieza</code> (validando)</td></tr>
+        <tr><td><code>__index__</code></td><td>Actuar como índice entero</td><td><code>posicion</code> → 0..63 en un arreglo plano</td></tr>
+        <tr><td><code>__contains__</code></td><td>Pertenencia</td><td><code>pieza in capturadas</code></td></tr>
+        <tr><td><code>__bool__</code></td><td>Verdad del objeto</td><td>Casilla ocupada o partida terminada</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================
+     05 · ALCANCE
+     ============================================================ -->
+<section class="section" id="alcance">
+  <div class="sec-head reveal">
+    <span class="sec-num" aria-hidden="true">05</span>
+    <div>
+      <div class="sec-label">El alcance</div>
+      <h2>Primero completo.<br>Después ambicioso.</h2>
+    </div>
+  </div>
+
+  <p class="lead reveal">El proyecto tiene dos niveles. El primero es obligatorio y define la calificación base; el
+    segundo suma puntos, pero solo si el primero funciona de verdad.</p>
+
+  <div class="grid g2">
+    <div class="card reveal" style="border-color:rgba(168,208,141,.35)">
+      <span class="k">● Nivel obligatorio · Intermedio</span>
+      <h3>La partida completa</h3>
+      <ul class="ticks diamond">
+        <li>Tablero funcional de 8 × 8 e inicialización de las 32 piezas.</li>
+        <li>Movimientos válidos de las seis piezas.</li>
+        <li>Validación de movimientos y obstáculos.</li>
+        <li>Captura de piezas enemigas.</li>
+        <li>Control de turnos.</li>
+        <li>Detección de jaque.</li>
+        <li>Detección de jaque mate y finalización.</li>
+      </ul>
+      <div class="out"><b>Definición de terminado:</b> dos personas juegan desde la posición inicial hasta el mate
+        (o el abandono) sin que el programa acepte una jugada ilegal.</div>
+    </div>
+    <div class="card reveal" style="border-color:rgba(217,178,106,.32)">
+      <span class="k" style="color:var(--gold)">★ Nivel adicional · Opcional</span>
+      <h3>Desafíos avanzados</h3>
+      <ul class="ticks diamond">
+        <li><b>Enroque:</b> movimiento especial entre rey y torre.</li>
+        <li><b>Promoción:</b> el peón se transforma al llegar al extremo.</li>
+        <li><b>Captura al paso:</b> la regla especial de los peones.</li>
+        <li><b>Tablas:</b> ahogado, repetición de posiciones, material insuficiente.</li>
+        <li><b>Historial y deshacer:</b> registrar y revertir movimientos.</li>
+        <li><b>Guardar y cargar:</b> persistir la partida en JSON.</li>
+        <li><b>Reloj:</b> temporizador por jugador.</li>
+        <li><b>CLI con <code>argparse</code>:</b> opciones de nueva partida, cargar o simular.</li>
+      </ul>
+      <div class="out"><b>Condición:</b> cada extra debe estar integrado, documentado y no romper el diseño existente.</div>
+    </div>
+  </div>
+
+  <div class="callout stop reveal">
+    <span class="ct">La regla que más se olvida</span>
+    <p>Un movimiento no es válido si deja al rey del jugador que lo realiza en jaque. Para comprobarlo hay que
+      <b>simular</b> la jugada, evaluar si el rey queda atacado y deshacerla si es ilegal. Es la causa más común de
+      perder puntos en el 20% de reglas, y la razón por la que conviene separar la validación de la ejecución.</p>
+  </div>
+
+  <div class="callout warn reveal">
+    <span class="ct">Cómo se gana la bonificación</span>
+    <p>La bonificación no sustituye requisitos ni compensa funcionalidades incompletas. Un extra a medias —por
+      ejemplo, un enroque que permite mover el rey a través de una casilla atacada— resta más de lo que suma.
+      Elige pocos extras y hazlos bien.</p>
+  </div>
+
+  <div class="callout stop reveal">
+    <span class="ct">Lo que no cuenta como extra</span>
+    <p>Imprimir el tablero con colores, cambiar los símbolos o agregar un menú vistoso son mejoras de presentación,
+      no funcionalidades del juego. Están bien, pero no son el nivel avanzado.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     06 · PROCESO
+     ============================================================ -->
+<section class="section" id="proceso">
+  <div class="sec-head reveal">
+    <span class="sec-num" aria-hidden="true">06</span>
+    <div>
+      <div class="sec-label">Proceso y equipo</div>
+      <h2>Pasos sugeridos para la semana.</h2>
+    </div>
+  </div>
+
+  <p class="lead reveal">No es un cronograma: es un orden de construcción. Con una semana de trabajo, cierra cada
+    paso antes de abrir el siguiente. Si algo se atrasa, reduce el alcance —menos extras, menos adornos—, no la
+    calidad de lo obligatorio.</p>
+
+  <div class="steps reveal">
+    <div class="step">
+      <div class="wk">Paso 01</div>
+      <h3>Diseño y esqueleto</h3>
+      <p>Dataclasses, clase base, módulos y firmas de los métodos. Sin lógica todavía: primero el mapa. El paquete
+        debe importar sin errores.</p>
+      <div class="out"><b>Entregable:</b> repositorio con las clases y dataclasses declaradas.</div>
+    </div>
+    <div class="step">
+      <div class="wk">Paso 02</div>
+      <h3>Piezas y polimorfismo</h3>
+      <p>Las seis derivadas con su movimiento y su símbolo. Pruebas con posiciones concretas, sin tablero completo.
+        Cada pieza responde por sí misma; el tablero no pregunta el tipo.</p>
+      <div class="out"><b>Entregable:</b> cada pieza acepta y rechaza sus casos básicos.</div>
+    </div>
+    <div class="step">
+      <div class="wk">Paso 03</div>
+      <h3>Tablero, turnos y jaque</h3>
+      <p>Colocación inicial, consultas de ocupación, capturas, turnos y detección de jaque. Aquí aparece la mayor
+        parte de la integración y de las properties.</p>
+      <div class="out"><b>Entregable:</b> se juega una partida sin mate, con estado siempre consistente.</div>
+    </div>
+    <div class="step">
+      <div class="wk">Paso 04</div>
+      <h3>Cierre, pruebas y demo</h3>
+      <p>Jaque mate, casos límite, extras elegidos, documentación y ensayo de la demostración.</p>
+      <div class="out"><b>Entregable:</b> partida completa + README + video o demo presencial.</div>
+    </div>
+  </div>
+
+  <h3>Reparto sugerido del equipo</h3>
+  <p class="reveal">Cuatro roles, todos escriben código y todos deben poder explicar el sistema completo. Si alguien
+    solo “hizo su parte” y no entiende el resto, la demo lo va a evidenciar.</p>
+  <div class="grid g4">
+    <div class="card reveal"><span class="k">Rol 01</span><h3>Arquitectura</h3><p>Modelo de clases, módulos, integración y coherencia del diseño.</p></div>
+    <div class="card reveal"><span class="k">Rol 02</span><h3>Piezas y reglas</h3><p>Herencia, polimorfismo, movimientos, capturas y validaciones.</p></div>
+    <div class="card reveal"><span class="k">Rol 03</span><h3>Tablero e interfaz</h3><p>Representación, impresión, entrada y mensajes de error.</p></div>
+    <div class="card reveal"><span class="k">Rol 04</span><h3>QA y documentación</h3><p>Casos de prueba, README, evidencias y guion de la demo.</p></div>
+  </div>
+
+  <h3>Casos de prueba mínimos</h3>
+  <p class="reveal">Si estos once escenarios pasan, tu núcleo es sólido. Automatízalos con <code>assert</code> o
+    <code>pytest</code> si puedes; si no, documenta la evidencia.</p>
+  <p class="scroll-hint" aria-hidden="true">Desliza para ver toda la tabla →</p>
+  <div class="table-wrap reveal">
+    <table>
+      <thead><tr><th>#</th><th>Escenario</th><th>Resultado esperado</th></tr></thead>
+      <tbody>
+        <tr><td class="num-cell">01</td><td>Peón avanza una casilla libre</td><td>Aceptado</td></tr>
+        <tr><td class="num-cell">02</td><td>Peón avanza dos desde su posición inicial</td><td>Aceptado</td></tr>
+        <tr><td class="num-cell">03</td><td>Peón avanza dos después de haberse movido</td><td>Rechazado</td></tr>
+        <tr><td class="num-cell">04</td><td>Peón captura en diagonal</td><td>Aceptado</td></tr>
+        <tr><td class="num-cell">05</td><td>Peón intenta capturar de frente</td><td>Rechazado</td></tr>
+        <tr><td class="num-cell">06</td><td>Caballo salta sobre piezas</td><td>Aceptado</td></tr>
+        <tr><td class="num-cell">07</td><td>Torre intenta atravesar una pieza</td><td>Rechazado</td></tr>
+        <tr><td class="num-cell">08</td><td>Jugador mueve una pieza del rival</td><td>Rechazado</td></tr>
+        <tr><td class="num-cell">09</td><td>Jugada que deja al propio rey en jaque</td><td>Rechazado</td></tr>
+        <tr><td class="num-cell">10</td><td>Captura de pieza</td><td>Aceptado y registrado en el jugador</td></tr>
+        <tr><td class="num-cell">11</td><td>Jaque mate</td><td>Partida termina; no se aceptan más jugadas</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout reveal">
+    <span class="ct">Hábito que salva entregas</span>
+    <p>Ejecuta el programa y las pruebas al final de cada sesión. Un <code>SyntaxError</code> o un import roto que
+      pasa un día entero escondido cuesta más que hacer un commit pequeño. Integra temprano, aunque sea feo.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     07 · ENTREGABLES
+     ============================================================ -->
+<section class="section" id="entregables">
+  <div class="sec-head reveal">
+    <span class="sec-num" aria-hidden="true">07</span>
+    <div>
+      <div class="sec-label">Entregables</div>
+      <h2>Lo que se entrega.</h2>
+    </div>
+  </div>
+
+  <p class="lead reveal">Marca cada elemento cuando esté listo. El progreso se guarda en este navegador, así que
+    puedes usar la página como lista de control mientras desarrollas el proyecto.</p>
+
+  <ul class="checklist" data-checklist="entrega">
+    <li><label><input type="checkbox" data-key="codigo"><span><b>Código fuente completo</b> (<code>.py</code>), ejecutable desde cero.</span></label></li>
+    <li><label><input type="checkbox" data-key="doc"><span><b>Documento breve de arquitectura:</b> responsabilidad de cada clase y decisiones justificadas.</span></label></li>
+    <li><label><input type="checkbox" data-key="dunders"><span><b>Tabla de dunders y operadores:</b> cuáles implementaron y para qué sirve cada uno.</span></label></li>
+    <li><label><input type="checkbox" data-key="properties"><span><b>Tabla de properties, classmethods, staticmethods y dataclasses:</b> dónde están y qué validan o generan.</span></label></li>
+    <li><label><input type="checkbox" data-key="pruebas"><span><b>Evidencia de pruebas:</b> casos válidos, inválidos, capturas, jaque y mate.</span></label></li>
+    <li><label><input type="checkbox" data-key="readme"><span><b>README</b> con versión de Python, ejecución, formato de entrada y créditos.</span></label></li>
+    <li><label><input type="checkbox" data-key="demo"><span><b>Demostración</b> en video o presencial, con explicación del diseño.</span></label></li>
+    <li><label><input type="checkbox" data-key="extras"><span><b>Extras documentados</b> (si aplica): regla implementada y cómo se probó.</span></label></li>
+  </ul>
+
+  <div class="check-progress">
+    <div class="pbar" aria-hidden="true"><i></i></div>
+    <span class="js-count">0 / 8</span>
+    <button class="reset" type="button">Reiniciar</button>
+  </div>
+
+  <h3>Estructura de carpetas sugerida</h3>
+  <p class="reveal">Separa el paquete <code>chess/</code> (con <code>__init__.py</code>), el modelo
+    (<code>modelo/</code>), la entrada y presentación (<code>vista/</code>), las pruebas
+    (<code>tests/</code>) y un <code>README.md</code>. Un <code>pyproject.toml</code> es opcional. No es
+    obligatorio, pero un repositorio ordenado comunica madurez.</p>
+
+  <div class="callout warn reveal">
+    <span class="ct">Antes de entregar, comprueba</span>
+    <ul>
+      <li>Funciona en un entorno limpio, con el comando del README.</li>
+      <li>No hay <code>.venv/</code>, <code>__pycache__/</code>, <code>.pyc</code> ni archivos personales en el repositorio.</li>
+      <li>El programa no se cierra ni muestra un <em>traceback</em> ante una entrada inválida.</li>
+      <li>La explicación de arquitectura coincide con el código entregado.</li>
+      <li>Puedes explicar cualquier línea que hayas entregado.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================
+     08 · EVALUACIÓN
+     ============================================================ -->
+<section class="section" id="evaluacion">
+  <div class="sec-head reveal">
+    <span class="sec-num" aria-hidden="true">08</span>
+    <div>
+      <div class="sec-label">Evaluación</div>
+      <h2>Dónde están los puntos.</h2>
+    </div>
+  </div>
+
+  <p class="lead reveal">Se evalúa el resultado y también la calidad del diseño. Un programa que “funciona” pero
+    concentra todo en una clase no demuestra el aprendizaje del curso.</p>
+
+  <div class="rubric reveal">
+    <div class="rrow">
+      <div class="rtop"><span>Arquitectura y modelo de clases</span><strong>15%</strong></div>
+      <div class="rbar" aria-hidden="true"><i style="width:75%"></i></div>
+      <p class="rnote">Responsabilidades separadas, clases coherentes y decisiones de diseño justificadas.</p>
+    </div>
+    <div class="rrow">
+      <div class="rtop"><span>Encapsulamiento, properties y getters/setters</span><strong>15%</strong></div>
+      <div class="rbar" aria-hidden="true"><i style="width:75%"></i></div>
+      <p class="rnote">Atributos públicos cuando no hay validación; properties cuando sí; setters que rechazan estados inválidos.</p>
+    </div>
+    <div class="rrow">
+      <div class="rtop"><span>Herencia y polimorfismo</span><strong>15%</strong></div>
+      <div class="rbar" aria-hidden="true"><i style="width:75%"></i></div>
+      <p class="rnote">Jerarquía real de piezas y ausencia de cadenas de <code>isinstance</code> en el tablero.</p>
+    </div>
+    <div class="rrow">
+      <div class="rtop"><span>Dunders y sobrecarga de operadores</span><strong>15%</strong></div>
+      <div class="rbar" aria-hidden="true"><i style="width:75%"></i></div>
+      <p class="rnote">Tres o más dunders con propósito y operadores que se lean natural en el dominio.</p>
+    </div>
+    <div class="rrow">
+      <div class="rtop"><span>classmethod, staticmethod, dataclass y argumentos</span><strong>10%</strong></div>
+      <div class="rbar" aria-hidden="true"><i style="width:50%"></i></div>
+      <p class="rnote">Fábricas, helpers, value objects y firmas claras; no decoradores decorativos.</p>
+    </div>
+    <div class="rrow">
+      <div class="rtop"><span>Reglas y funcionamiento del ajedrez</span><strong>20%</strong></div>
+      <div class="rbar" aria-hidden="true"><i style="width:100%"></i></div>
+      <p class="rnote">Partida completa: movimientos, capturas, turnos, jaque, mate y estados ilegales bloqueados.</p>
+    </div>
+    <div class="rrow">
+      <div class="rtop"><span>Documentación y demostración</span><strong>10%</strong></div>
+      <div class="rbar" aria-hidden="true"><i style="width:50%"></i></div>
+      <p class="rnote">README útil, explicación del diseño y capacidad de responder preguntas.</p>
+    </div>
+    <div class="rrow rtotal">
+      <div class="rtop"><span><strong>TOTAL</strong></span><strong>100%</strong></div>
+      <div class="rbar" aria-hidden="true"><i style="width:100%"></i></div>
+    </div>
+  </div>
+
+  <div class="callout reveal">
+    <span class="ct">Cómo se ve un proyecto de 10</span>
+    <ul>
+      <li>El tablero nunca queda en un estado imposible, ni siquiera con entradas basura.</li>
+      <li>Agregar una pieza nueva solo requiere una clase derivada, no tocar el tablero ni añadir un <code>isinstance</code>.</li>
+      <li>Las properties rechazan posiciones fuera del tablero y capturas inválidas.</li>
+      <li>Las dataclasses se usan para objetos de valor; no hay defaults mutables compartidos.</li>
+      <li>La demo explica por qué cada dunder, classmethod, staticmethod o dataclass está ahí.</li>
+    </ul>
+  </div>
+
+  <div class="callout warn reveal">
+    <span class="ct">Bonificación</span>
+    <p>Los extras del nivel avanzado pueden otorgar puntos adicionales si el sistema obligatorio está completo y
+      funciona. La bonificación no compensa requisitos faltantes ni funcionalidades a medias.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     09 · ERRORES
+     ============================================================ -->
+<section class="section" id="errores">
+  <div class="sec-head reveal">
+    <span class="sec-num" aria-hidden="true">09</span>
+    <div>
+      <div class="sec-label">Errores comunes</div>
+      <h2>Ocho formas de arruinar<br>un buen proyecto.</h2>
+    </div>
+  </div>
+
+  <p class="lead reveal">Todos estos errores se ejecutan. Varios incluso “funcionan” en el caso feliz. El problema
+    aparece en la demo, en la revisión del código o cuando hay que cambiar algo.</p>
+
+  <div class="grid g2">
+    <div class="card err reveal">
+      <h3>1 · La clase Dios</h3>
+      <p class="sym">Un <code>main.py</code> de 800 líneas o una clase <code>Juego</code> que hace todo: leer,
+        validar, mover, imprimir y decidir el ganador.</p>
+      <p class="fix"><b>Arreglo</b>Reparte por responsabilidad: tablero, pieza, jugador, partida. Si una clase
+        necesita explicar cinco cosas, son cinco clases.</p>
+    </div>
+    <div class="card err reveal">
+      <h3>2 · Cadenas de <code>isinstance</code></h3>
+      <p class="sym">El tablero pregunta <code>isinstance(pieza, Peon)</code> para decidir el movimiento. La herencia
+        existe, pero no se usa.</p>
+      <p class="fix"><b>Arreglo</b>Un método en <code>Pieza</code> y una implementación por derivada. El tablero solo
+        pregunta si el movimiento es válido.</p>
+    </div>
+    <div class="card err reveal">
+      <h3>3 · Defaults mutables</h3>
+      <p class="sym"><code>def __init__(self, capturadas=[])</code>: la lista se crea una sola vez y todas las
+        instancias la comparten.</p>
+      <p class="fix"><b>Arreglo</b>Usa <code>None</code> y crea la lista dentro, o
+        <code>field(default_factory=list)</code> en una dataclass.</p>
+    </div>
+    <div class="card err reveal">
+      <h3>4 · Atributos de clase compartidos</h3>
+      <p class="sym"><code>capturadas = []</code> o <code>turno = "blancas"</code> a nivel de clase: todos los
+        jugadores y partidas escriben sobre el mismo estado.</p>
+      <p class="fix"><b>Arreglo</b>Inicializa esos datos en <code>__init__</code>. Un atributo de clase solo sirve
+        para constantes o estado realmente compartido.</p>
+    </div>
+    <div class="card err reveal">
+      <h3>5 · Getters y setters para todo</h3>
+      <p class="sym"><code>get_x()</code> y <code>set_x()</code> para cada campo, sin validación ni cálculo. Es Java
+        con sintaxis de Python.</p>
+      <p class="fix"><b>Arreglo</b>Atributo público por defecto; <code>@property</code> cuando haya validación o un
+        valor derivado. Expón operaciones con intención, no solo acceso.</p>
+    </div>
+    <div class="card err reveal">
+      <h3>6 · <code>__eq__</code> sin <code>__hash__</code></h3>
+      <p class="sym">Defines igualdad, pero el objeto deja de ser hashable o cambia de hash al mutar. Usarlo como
+        clave de un <code>dict</code> se vuelve impredecible.</p>
+      <p class="fix"><b>Arreglo</b>Si el objeto es un valor, hazlo inmutable (<code>frozen=True</code>) y define
+        ambos. No uses objetos mutables como claves.</p>
+    </div>
+    <div class="card err reveal">
+      <h3>7 · Dataclass mal usada</h3>
+      <p class="sym">Default mutable sin <code>default_factory</code>, campos con default antes que campos sin
+        default, o una dataclass que nunca valida nada.</p>
+      <p class="fix"><b>Arreglo</b>Usa <code>field(default_factory=...)</code>, ordena los campos y valida en
+        <code>__post_init__</code>. Si hay comportamiento complejo, quizá no sea una dataclass.</p>
+    </div>
+    <div class="card err reveal">
+      <h3>8 · Copiar sin entender</h3>
+      <p class="sym">Código de internet o de IA que se ejecuta, pero nadie del equipo puede explicar. A veces se
+        esconde detrás de <code>*args</code> y <code>**kwargs</code> que nadie pidió.</p>
+      <p class="fix"><b>Arreglo</b>Si lo usas, úsalo para aprender: reescríbelo, pruébalo y defiende cada decisión.
+        Una firma explícita suele ser mejor que una flexible sin propósito.</p>
+    </div>
+  </div>
+
+  <div class="callout reveal">
+    <span class="ct">Ejecuta y revisa</span>
+    <p>Corre el programa con <code>python -X dev</code> para ver recursos y advertencias, y usa
+      <code>ruff</code> o <code>flake8</code> para estilo. Si tu proyecto se ejecuta limpio y sin warnings, ya vas
+      por delante.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     10 · RECURSOS
+     ============================================================ -->
+<section class="section" id="recursos">
+  <div class="sec-head reveal">
+    <span class="sec-num" aria-hidden="true">10</span>
+    <div>
+      <div class="sec-label">Recursos y detalles</div>
+      <h2>Lo que salva la entrega.</h2>
+    </div>
+  </div>
+
+  <p class="lead reveal">Detalles pequeños que cuestan puntos: símbolos que no se ven, el programa que no corre en
+    otra máquina, instrucciones incompletas. Aquí están resueltos.</p>
+
+  <h3>1 · Unicode en la consola</h3>
+  <p class="reveal">Si usas los símbolos ♔ ♕ ♖ ♗ ♘ ♙, la consola debe estar en UTF-8 o verás caracteres extraños.
+    En Python 3, la forma más simple es ejecutar con <code>python -X utf8 main.py</code>. También puedes reconfigurar
+    la salida al inicio.</p>
+  <div class="code reveal">
+    <div class="code-head"><span>main.py</span><button class="copy" type="button">Copiar</button></div>
+<pre><code>import sys
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")</code></pre>
+  </div>
+
+  <div class="table-wrap reveal">
+    <table>
+      <thead><tr><th>Pieza</th><th>Blancas</th><th>Negras</th></tr></thead>
+      <tbody>
+        <tr><td><b>Rey</b></td><td>♔ &nbsp;<code>U+2654</code></td><td>♚ &nbsp;<code>U+265A</code></td></tr>
+        <tr><td><b>Reina</b></td><td>♕ &nbsp;<code>U+2655</code></td><td>♛ &nbsp;<code>U+265B</code></td></tr>
+        <tr><td><b>Torre</b></td><td>♖ &nbsp;<code>U+2656</code></td><td>♜ &nbsp;<code>U+265C</code></td></tr>
+        <tr><td><b>Alfil</b></td><td>♗ &nbsp;<code>U+2657</code></td><td>♝ &nbsp;<code>U+265D</code></td></tr>
+        <tr><td><b>Caballo</b></td><td>♘ &nbsp;<code>U+2658</code></td><td>♞ &nbsp;<code>U+265E</code></td></tr>
+        <tr><td><b>Peón</b></td><td>♙ &nbsp;<code>U+2659</code></td><td>♟ &nbsp;<code>U+265F</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout reveal">
+    <span class="ct">Alternativa a prueba de fuentes</span>
+    <p>Si la consola no muestra bien los símbolos, usa letras: <code>P</code> peón, <code>T</code> torre,
+      <code>C</code> caballo, <code>A</code> alfil, <code>Q</code> reina, <code>R</code> rey; mayúsculas para
+      blancas y minúsculas para negras. Es más robusto y sigue siendo legible.</p>
+  </div>
+
+  <h3>2 · Entorno y ejecución</h3>
+  <p class="reveal">Un entorno virtual evita que el proyecto dependa de lo que ya está instalado en la máquina.
+    Con biblioteca estándar no necesitas instalar nada más.</p>
+  <div class="code reveal">
+    <div class="code-head"><span>Windows (PowerShell)</span><button class="copy" type="button">Copiar</button></div>
+<pre><code>python -m venv .venv
+.venv\Scripts\Activate.ps1
+python main.py</code></pre>
+  </div>
+  <div class="code reveal">
+    <div class="code-head"><span>macOS / Linux</span><button class="copy" type="button">Copiar</button></div>
+<pre><code>python3 -m venv .venv
+source .venv/bin/activate
+python main.py</code></pre>
+  </div>
+  <p class="small reveal">El README debe incluir <b>un</b> comando que funcione en una máquina limpia. Si usas
+    <code>pytest</code>, añade también <code>python -m pytest</code>; si no, documenta cómo ejecutar tus pruebas.</p>
+
+  <h3>3 · Preguntas frecuentes</h3>
+  <div class="reveal">
+    <details class="faq">
+      <summary>¿Uso <code>@dataclass</code> o una clase normal?</summary>
+      <p>Dataclass para objetos de valor con pocos campos y poca lógica: <code>Posicion</code>,
+        <code>Movimiento</code>, quizá <code>Jugador</code>. Clase normal para <code>Pieza</code> y el tablero, que
+        tienen comportamiento, herencia y reglas. Si la dataclass necesita validación, usa
+        <code>__post_init__</code>.</p>
+    </details>
+    <details class="faq">
+      <summary>¿Necesito getters y setters para todos los atributos?</summary>
+      <p>No. En Python empiezas con atributos públicos y añades <code>@property</code> solo cuando necesitas validar
+        o calcular. Escribir <code>get_x()</code>/<code>set_x()</code> para todo no es encapsulamiento: es ruido.</p>
+    </details>
+    <details class="faq">
+      <summary>¿Cuándo uso <code>@classmethod</code> y cuándo <code>@staticmethod</code>?</summary>
+      <p><code>@classmethod</code> recibe <code>cls</code> y sirve para fábricas o variantes de construcción
+        (<code>Tablero.inicial()</code>). <code>@staticmethod</code> no recibe la clase ni la instancia y sirve para
+        una función auxiliar relacionada (<code>dentro_del_tablero()</code>). Si necesitas la clase, no es
+        static.</p>
+    </details>
+    <details class="faq">
+      <summary>¿Dónde uso <code>*args</code> y <code>**kwargs</code>?</summary>
+      <p>Cuando de verdad necesitas reenviar una cantidad variable de argumentos: opciones de CLI, decoradores,
+        configuración. No los uses para evitar diseñar una firma. Para el ajedrez, una función con
+        <code>def mover(origen, destino, *, simular=False)</code> comunica mucho más que
+        <code>def mover(*args, **kwargs)</code>.</p>
+    </details>
+    <details class="faq">
+      <summary>¿<code>__str__</code> o <code>__repr__</code>?</summary>
+      <p><code>__str__</code> es para el usuario final: el tablero en consola. <code>__repr__</code> es para
+        depuración: debe identificar el objeto y sus datos. Implementa ambos cuando aporten; como mínimo,
+        <code>__repr__</code>.</p>
+    </details>
+    <details class="faq">
+      <summary>¿Puedo usar dataclasses para las piezas?</summary>
+      <p>Puedes, pero ten cuidado: la herencia de dataclasses obliga a ordenar campos con y sin default, y el
+        comportamiento de cada pieza no se genera solo. Es más limpio usar una clase base normal y dataclasses para
+        los value objects.</p>
+    </details>
+    <details class="faq">
+      <summary>¿Necesito type hints?</summary>
+      <p>No son obligatorios para ejecutar, pero mejoran la lectura y permiten usar <code>mypy</code>. Como mínimo,
+        anota la interfaz pública: parámetros y retorno de los métodos importantes. No anotes por anotar.</p>
+    </details>
+    <details class="faq">
+      <summary>¿Por qué mi lista de capturadas se comparte entre partidas?</summary>
+      <p>Porque la declaraste como atributo de clase (<code>capturadas = []</code>) o como default mutable. Crea la
+        lista en <code>__init__</code> o usa <code>field(default_factory=list)</code>. Es el error de Python más
+        común en este proyecto.</p>
+    </details>
+    <details class="faq">
+      <summary>¿Puedo usar <code>pygame</code> o <code>rich</code>?</summary>
+      <p>Como extra, sí, si el núcleo está completo y el modelo sigue independiente de la presentación. El alcance
+        obligatorio es consola. Si para dibujar necesitas cambiar las reglas, la capa visual está mal separada.</p>
+    </details>
+  </div>
+
+  <h3>4 · Herramientas recomendadas</h3>
+  <div class="grid g2">
+    <div class="card reveal">
+      <h3>Para organizar la semana</h3>
+      <ul>
+        <li><a href="https://github.com" target="_blank" rel="noopener">GitHub</a> o Git local — una rama por rol y merges pequeños.</li>
+        <li>Markdown para el README y la documentación.</li>
+        <li>Un tablero simple de tareas (issues, Trello o una lista compartida).</li>
+        <li>Ejecutar el programa al cerrar cada sesión.</li>
+      </ul>
+    </div>
+    <div class="card reveal">
+      <h3>Para programar y depurar</h3>
+      <ul>
+        <li><a href="https://docs.python.org/3/" target="_blank" rel="noopener">Documentación oficial de Python</a>.</li>
+        <li><a href="https://realpython.com/" target="_blank" rel="noopener">Real Python</a> — tutoriales de dunders, properties y dataclasses.</li>
+        <li><code>breakpoint()</code> y <code>python -m pdb</code> para depurar.</li>
+        <li><a href="https://docs.astral.sh/ruff/" target="_blank" rel="noopener">Ruff</a> o <code>flake8</code> para estilo; <code>pytest</code> y <code>mypy</code> si quieres ir más allá.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     CIERRE
+     ============================================================ -->
+<section class="section" id="cierre">
+  <div class="final reveal">
+    <div class="sec-label" style="margin-bottom:10px">Consideraciones finales</div>
+    <h2>Las reglas son las mismas.<br>El diseño depende de ti.</h2>
+    <p>Python no te obliga a encapsular: te da <code>@property</code>, dataclasses y dunders, y espera que sepas
+      cuándo usarlos. Un buen proyecto no se mide por la cantidad de clases que contiene, sino por qué tan bien están
+      diseñadas y cómo colaboran entre ellas.</p>
+    <p>Antes de entregar, pregúntate: ¿puedo agregar una pieza nueva sin tocar el tablero? ¿Puedo explicar cada
+      property y cada dunder en una frase? ¿El programa rechaza una jugada ilegal y sigue funcionando? Si las tres
+      respuestas son sí, el diseño está en el lugar correcto.</p>
+    <p>Se evaluará que el código sea propio, comprensible y organizado, y que puedas explicar las decisiones tomadas
+      durante el desarrollo. El objetivo no es solo que el ajedrez funcione: es que demuestres que sabes diseñar
+      software.</p>
+    <p class="sign">Good luck. Make your move. ♟</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  Programación Orientada a Objetos · Python · Proyecto integrador · <span>3er semestre</span>
+</footer>
+
+<button class="totop" type="button" aria-label="Volver arriba">↑</button>
+
+<script>
+
+(function () {
+  "use strict";
+
+  /* ---------------------------------------------------------
+     Tablero decorativo
+     --------------------------------------------------------- */
+  var board = document.getElementById("board");
+  if (board) {
+    var start = [
+      "\u265C","\u265E","\u265D","\u265B","\u265A","\u265D","\u265E","\u265C",
+      "\u265F","\u265F","\u265F","\u265F","\u265F","\u265F","\u265F","\u265F",
+      "","","","","","","","",
+      "","","","","","","","",
+      "","","","","","","","",
+      "","","","","","","","",
+      "\u2659","\u2659","\u2659","\u2659","\u2659","\u2659","\u2659","\u2659",
+      "\u2656","\u2658","\u2657","\u2655","\u2654","\u2657","\u2658","\u2656"
+    ];
+    var white = "\u2654\u2655\u2656\u2657\u2658\u2659";
+    var frag = document.createDocumentFragment();
+    var highlight = { "6-4": 1, "4-4": 1 }; // e2 y e4
+
+    for (var i = 0; i < 64; i++) {
+      var r = Math.floor(i / 8), c = i % 8;
+      var cell = document.createElement("div");
+      cell.className = "sq " + ((r + c) % 2 === 0 ? "l" : "d");
+      if (highlight[r + "-" + c]) cell.className += " hl";
+
+      if (start[i]) {
+        var pc = document.createElement("span");
+        pc.className = "pc " + (white.indexOf(start[i]) !== -1 ? "w" : "b");
+        pc.textContent = start[i];
+        pc.style.setProperty("--d", (0.02 * (r + c)).toFixed(2) + "s");
+        cell.appendChild(pc);
+      }
+      frag.appendChild(cell);
+    }
+    board.appendChild(frag);
+  }
+
+  /* ---------------------------------------------------------
+     Barra de progreso de lectura
+     --------------------------------------------------------- */
+  var bar = document.querySelector("#progress i");
+  var totop = document.querySelector(".totop");
+  var ticking = false;
+
+  function onScroll() {
+    var doc = document.documentElement;
+    var max = doc.scrollHeight - doc.clientHeight;
+    var y = window.scrollY || doc.scrollTop;
+    if (bar) bar.style.transform = "scaleX(" + (max > 0 ? Math.min(y / max, 1) : 0) + ")";
+    if (totop) totop.classList.toggle("on", y > 700);
+    ticking = false;
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) { ticking = true; window.requestAnimationFrame(onScroll); }
+  }, { passive: true });
+  onScroll();
+
+  if (totop) {
+    totop.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
+  /* ---------------------------------------------------------
+     Navegación activa
+     --------------------------------------------------------- */
+  var links = Array.prototype.slice.call(document.querySelectorAll(".nav-links a"));
+  var sections = links.map(function (a) {
+    return document.querySelector(a.getAttribute("href"));
+  }).filter(Boolean);
+  var lastActiveId = null;
+
+  function revealLink(a) {
+    var box = a.parentElement;
+    if (!box || box.scrollWidth <= box.clientWidth + 4) return;
+    var ar = a.getBoundingClientRect();
+    var br = box.getBoundingClientRect();
+    var left = ar.left - br.left + box.scrollLeft;
+    var target = left - (box.clientWidth - a.offsetWidth) / 2;
+    target = Math.max(0, Math.min(target, box.scrollWidth - box.clientWidth));
+    if (Math.abs(box.scrollLeft - target) > 6) {
+      try { box.scrollTo({ left: target, behavior: "smooth" }); }
+      catch (e) { box.scrollLeft = target; }
+    }
+  }
+
+  function markActive() {
+    var pos = window.scrollY + 140;
+    var current = sections[0] || null;
+    for (var i = 0; i < sections.length; i++) {
+      if (sections[i].offsetTop <= pos) current = sections[i];
+    }
+    links.forEach(function (a) {
+      var on = current && a.getAttribute("href") === "#" + current.id;
+      a.classList.toggle("active", !!on);
+      if (on) {
+        a.setAttribute("aria-current", "location");
+        if (lastActiveId !== current.id) revealLink(a);
+      } else {
+        a.removeAttribute("aria-current");
+      }
+    });
+    if (current) lastActiveId = current.id;
+  }
+  window.addEventListener("scroll", function () {
+    window.requestAnimationFrame(markActive);
+  }, { passive: true });
+  markActive();
+
+  /* ---------------------------------------------------------
+     Aparición suave
+     --------------------------------------------------------- */
+  var reveals = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.classList.add("in");
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -40px 0px" });
+    reveals.forEach(function (el) { io.observe(el); });
+  } else {
+    reveals.forEach(function (el) { el.classList.add("in"); });
+  }
+
+  /* ---------------------------------------------------------
+     Copiar código
+     --------------------------------------------------------- */
+  function copyText(text, btn) {
+    function ok() {
+      btn.textContent = "Copiado";
+      btn.classList.add("done");
+      setTimeout(function () {
+        btn.textContent = "Copiar";
+        btn.classList.remove("done");
+      }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(ok).catch(function () { fallback(text, ok); });
+    } else {
+      fallback(text, ok);
+    }
+  }
+  function fallback(text, done) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); } catch (e) { /* sin permisos */ }
+    document.body.removeChild(ta);
+  }
+
+  document.querySelectorAll(".copy").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var block = btn.closest(".code");
+      var pre = block && block.querySelector("pre");
+      if (pre) copyText(pre.innerText, btn);
+    });
+  });
+
+  /* ---------------------------------------------------------
+     Checklist de entregables (con memoria local)
+     --------------------------------------------------------- */
+  var list = document.querySelector('[data-checklist="entrega"]');
+  if (list) {
+    var boxes = Array.prototype.slice.call(list.querySelectorAll("input[type=checkbox]"));
+    var count = document.querySelector(".js-count");
+    var fill = document.querySelector(".check-progress .pbar i");
+    var reset = document.querySelector(".reset");
+    var KEY = "checkmate-python-v1";
+
+    function load() {
+      try {
+        var saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+        boxes.forEach(function (b) { b.checked = !!saved[b.dataset.key]; });
+      } catch (e) { /* modo privado o file:// restringido */ }
+    }
+    function save() {
+      try {
+        var data = {};
+        boxes.forEach(function (b) { data[b.dataset.key] = b.checked; });
+        localStorage.setItem(KEY, JSON.stringify(data));
+      } catch (e) { /* sin persistencia */ }
+    }
+    function update() {
+      var done = boxes.filter(function (b) { return b.checked; }).length;
+      if (count) count.textContent = done + " / " + boxes.length;
+      if (fill) fill.style.width = (boxes.length ? (done / boxes.length) * 100 : 0) + "%";
+    }
+
+    load();
+    update();
+    boxes.forEach(function (b) {
+      b.addEventListener("change", function () { save(); update(); });
+    });
+    if (reset) {
+      reset.addEventListener("click", function () {
+        boxes.forEach(function (b) { b.checked = false; });
+        save(); update();
+      });
+    }
+  }
+})();
+
+</script>
+</body>
+</html>
